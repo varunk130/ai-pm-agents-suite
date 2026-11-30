@@ -9,7 +9,6 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
-import pytest
 
 from pipeline.data.feedback_data import SYNTHETIC_TICKETS, get_feedback_summary
 from pipeline.data.metrics_data import MONTHLY_METRICS, compute_trend_analysis

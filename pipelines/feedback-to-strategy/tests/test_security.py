@@ -6,7 +6,6 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
-import pytest
 
 from pipeline.utils.security import (
     SecurityConfig,

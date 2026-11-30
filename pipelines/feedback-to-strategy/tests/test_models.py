@@ -10,26 +10,13 @@ import pytest
 from pydantic import ValidationError
 
 from pipeline.models import (
-    Agent1Output,
-    Agent2Output,
-    Agent3Output,
-    Agent4Output,
-    Agent5Output,
-    Agent6Output,
     Correlation,
     FeedbackTicket,
-    FunnelStage,
-    KeyFinding,
-    LeadingIndicator,
     MonthlyMetric,
     PipelineResult,
-    PremortemItem,
-    RiskFactor,
     StakeholderCommunication,
     StrategicOption,
     ThemeAnalysis,
-    TechnicalRequirement,
-    UserStory,
 )
 
 
