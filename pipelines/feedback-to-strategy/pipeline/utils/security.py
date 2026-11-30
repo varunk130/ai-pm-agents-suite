@@ -28,7 +28,8 @@ IP_ADDRESS_PATTERN = re.compile(
     r"\b(?:\d{1,3}\.){3}\d{1,3}\b"
 )
 API_KEY_PATTERN = re.compile(
-    r"(?:sk-[a-zA-Z0-9]{20,}|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36})"
+    r"(?:\bsk-(?:ant-|proj-)[a-zA-Z0-9_-]{20,}|sk-[a-zA-Z0-9]{20,}"
+    r"|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36}|github_pat_[a-zA-Z0-9_]{20,})"
 )
 
 SENSITIVE_PATTERNS = {

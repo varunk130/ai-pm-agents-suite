@@ -48,6 +48,14 @@ class TestValidateNoPII:
         violations = validate_no_pii("Key: sk-abcdefghijklmnopqrstuvwxyz1234")
         assert any("api key" in v.lower() or "key" in v.lower() for v in violations)
 
+    def test_detects_prefixed_api_keys(self):
+        # Assembled at runtime so secret scanners do not flag this file.
+        body = "a1B2c3D4e5" * 3
+        for prefix in ("sk-ant-" + "api03-", "sk-proj-", "github" + "_pat_"):
+            key = prefix + body
+            assert validate_no_pii(f"Key: {key}"), prefix
+            assert sanitize_output(f"Key: {key}") == "Key: [KEY REDACTED]"
+
     def test_custom_config(self):
         config = SecurityConfig(check_phone=False)
         violations = validate_no_pii("Call 555-123-4567", config=config)
