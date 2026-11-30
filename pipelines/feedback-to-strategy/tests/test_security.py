@@ -33,6 +33,13 @@ class TestValidateNoPII:
         violations = validate_no_pii("Call 555-123-4567 for support.")
         assert any("phone" in v.lower() for v in violations)
 
+    def test_long_digit_run_is_not_a_phone(self):
+        assert validate_no_pii("Order 123456789012345 shipped.") == []
+
+    def test_detects_phone_formats(self):
+        for phone in ("5551234567", "(555) 123-4567", "+1 555 123 4567", "1-555-123-4567"):
+            assert validate_no_pii(f"Call {phone}."), phone
+
     def test_detects_ssn(self):
         violations = validate_no_pii("SSN: 123-45-6789")
         assert any("ssn" in v.lower() for v in violations)
