@@ -28,9 +28,8 @@ cd pipelines/feedback-to-strategy
 pip install -e ".[dev]"
 ```
 
-> **Note:** `pyproject.toml` lives at the repository root, not inside this
-> directory. The `cd` above just puts you in the working directory the CLI
-> expects.
+> **Note:** `pyproject.toml` lives in `pipelines/feedback-to-strategy/`, one level
+> above this README, so run the install from there rather than the repo root.
 
 ## Usage
 
