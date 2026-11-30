@@ -10,6 +10,7 @@ Built by Varun Kulkarni.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import click
 from rich.console import Console
@@ -41,7 +42,9 @@ def run(verbose: bool, output: str | None) -> None:
     result = orchestrator.run(verbose=verbose)
 
     if output:
-        with open(output, "w") as f:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as f:
             json.dump(result.model_dump(), f, indent=2, default=str)
         console.print(f"\n[green]Results written to {output}[/green]")
 

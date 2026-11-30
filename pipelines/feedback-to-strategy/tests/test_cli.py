@@ -6,6 +6,8 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
+import json
+
 from click.testing import CliRunner
 
 from pipeline import cli
@@ -27,3 +29,10 @@ def test_run_exits_nonzero_when_pipeline_fails(monkeypatch):
 def test_run_exits_zero_on_success(monkeypatch):
     _stub_run(monkeypatch, "success")
     assert CliRunner().invoke(cli.main, ["run", "--quiet"]).exit_code == 0
+
+
+def test_run_creates_missing_output_directory(monkeypatch, tmp_path):
+    _stub_run(monkeypatch, "success")
+    out = tmp_path / "reports" / "result.json"
+    assert CliRunner().invoke(cli.main, ["run", "--quiet", "-o", str(out)]).exit_code == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["status"] == "success"
