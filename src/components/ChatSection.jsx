@@ -146,11 +146,13 @@ export function ChatSection() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask the PM team…"
+              aria-label="Ask the PM team"
               className="flex-1 rounded-lg border border-[#1A1F2E] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-[#F4F4F5] placeholder:text-[#9CA3AF] outline-none transition-colors focus:border-[#3A2A66] focus:ring-2 focus:ring-[#7C3AED]/20"
             />
             <button
               type="submit"
               disabled={!input.trim() || thinking}
+              aria-label="Send"
               className="btn-primary inline-flex h-[42px] items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white"
             >
               <Send className="h-4 w-4" />
