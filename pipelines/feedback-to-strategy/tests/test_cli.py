@@ -18,6 +18,8 @@ def _stub_run(monkeypatch, status):
     result = PipelineResult(
         agent_outputs={}, total_duration_ms=1.0, timestamp="2026-01-01", status=status, errors=[]
     )
+    # Configuring structlog here would bind it to CliRunner's temporary stdout.
+    monkeypatch.setattr(cli, "configure_logging", lambda level: None)
     monkeypatch.setattr(cli.PipelineOrchestrator, "run", lambda self, verbose=True: result)
 
 
@@ -36,3 +38,12 @@ def test_run_creates_missing_output_directory(monkeypatch, tmp_path):
     out = tmp_path / "reports" / "result.json"
     assert CliRunner().invoke(cli.main, ["run", "--quiet", "-o", str(out)]).exit_code == 0
     assert json.loads(out.read_text(encoding="utf-8"))["status"] == "success"
+
+
+def test_run_honours_log_level_setting(monkeypatch):
+    _stub_run(monkeypatch, "success")
+    levels = []
+    monkeypatch.setattr(cli, "configure_logging", lambda level: levels.append(level))
+    monkeypatch.setenv("PIPELINE_LOG_LEVEL", "ERROR")
+    assert CliRunner().invoke(cli.main, ["run", "--quiet"]).exit_code == 0
+    assert levels == ["ERROR"]

@@ -22,6 +22,7 @@ from pipeline.config import PipelineConfig
 from pipeline.data.feedback_data import get_feedback_summary
 from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.orchestrator import PipelineOrchestrator
+from pipeline.utils.logging import configure_logging
 
 console = Console()
 
@@ -38,6 +39,7 @@ def main() -> None:
 def run(verbose: bool, output: str | None) -> None:
     """Execute the full 6-agent pipeline."""
     config = PipelineConfig()
+    configure_logging(level=config.log_level)
     orchestrator = PipelineOrchestrator(config)
     result = orchestrator.run(verbose=verbose)
 
