@@ -69,7 +69,7 @@ def validate_no_pii(text: str, config: SecurityConfig | None = None) -> list[str
         # Filter out allowed domains
         real_emails = [
             e for e in emails
-            if not any(e.endswith(f"@{d}") for d in cfg.allowed_domains)
+            if not any(e.lower().endswith(f"@{d.lower()}") for d in cfg.allowed_domains)
         ]
         if real_emails:
             violations.append(

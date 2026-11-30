@@ -29,6 +29,9 @@ class TestValidateNoPII:
         violations = validate_no_pii("Email test@example.com for info.")
         assert violations == []
 
+    def test_allowed_domains_ignore_case(self):
+        assert validate_no_pii("Email Test@Example.COM for info.") == []
+
     def test_detects_phone(self):
         violations = validate_no_pii("Call 555-123-4567 for support.")
         assert any("phone" in v.lower() for v in violations)
