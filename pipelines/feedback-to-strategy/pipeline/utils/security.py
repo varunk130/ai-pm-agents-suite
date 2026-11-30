@@ -94,10 +94,12 @@ def sanitize_output(text: str) -> str:
     """Remove or redact potential sensitive patterns from text."""
     result = text
     result = EMAIL_PATTERN.sub("[EMAIL REDACTED]", result)
-    result = PHONE_PATTERN.sub("[PHONE REDACTED]", result)
-    result = SSN_PATTERN.sub("[SSN REDACTED]", result)
-    result = CREDIT_CARD_PATTERN.sub("[CARD REDACTED]", result)
+    # Longer, more specific patterns run first: otherwise the phone pattern consumes
+    # the first 10 digits of a card number and leaves the rest in the output.
     result = API_KEY_PATTERN.sub("[KEY REDACTED]", result)
+    result = CREDIT_CARD_PATTERN.sub("[CARD REDACTED]", result)
+    result = SSN_PATTERN.sub("[SSN REDACTED]", result)
+    result = PHONE_PATTERN.sub("[PHONE REDACTED]", result)
     return result
 
 

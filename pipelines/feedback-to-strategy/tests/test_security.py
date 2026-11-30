@@ -61,6 +61,10 @@ class TestSanitizeOutput:
         result = sanitize_output("SSN: 123-45-6789 is sensitive")
         assert "[SSN REDACTED]" in result
 
+    def test_redacts_whole_card_number(self):
+        for card in ("4111111111111111", "4111 1111 1111 1111", "4111-1111-1111-1111"):
+            assert sanitize_output(f"Card: {card}.") == "Card: [CARD REDACTED]."
+
     def test_clean_text_unchanged(self):
         text = "This is clean synthetic text with no sensitive data."
         assert sanitize_output(text) == text
