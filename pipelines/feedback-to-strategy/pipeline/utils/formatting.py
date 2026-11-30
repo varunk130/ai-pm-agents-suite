@@ -9,9 +9,11 @@ from __future__ import annotations
 
 def format_currency(amount: int | float, decimals: int = 0) -> str:
     """Format a number as USD currency. E.g. 2500000 → '$2,500,000'."""
+    sign = "-" if amount < 0 else ""
+    amount = abs(amount)
     if decimals > 0:
-        return f"${amount:,.{decimals}f}"
-    return f"${int(amount):,}"
+        return f"{sign}${amount:,.{decimals}f}"
+    return f"{sign}${int(amount):,}"
 
 
 def format_percentage(value: float, decimals: int = 1) -> str:

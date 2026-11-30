@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from pipeline.utils.formatting import format_duration
+from pipeline.utils.formatting import format_currency, format_duration
 
 
 @pytest.mark.parametrize(
@@ -25,3 +25,11 @@ from pipeline.utils.formatting import format_duration
 )
 def test_format_duration(seconds, expected):
     assert format_duration(seconds) == expected
+
+
+@pytest.mark.parametrize(
+    ("amount", "decimals", "expected"),
+    [(2500000, 0, "$2,500,000"), (-500, 0, "-$500"), (-1234.5, 2, "-$1,234.50"), (0, 0, "$0")],
+)
+def test_format_currency(amount, decimals, expected):
+    assert format_currency(amount, decimals) == expected
