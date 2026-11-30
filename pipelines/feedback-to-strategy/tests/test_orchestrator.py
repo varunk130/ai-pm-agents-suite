@@ -90,3 +90,31 @@ class TestOrchestratorReset:
         assert orch.get_agent_output(1) is not None
         orch.reset()
         assert orch.get_agent_output(1) is None
+
+
+class _FailingAgent:
+    agent_number = 1
+    name = "Failing"
+    color = "red"
+
+    def run(self, context):
+        raise RuntimeError("boom")
+
+
+class TestOrchestratorRerun:
+    def test_rerun_does_not_carry_over_errors(self):
+        orch = PipelineOrchestrator()
+        working = orch._agents
+        orch._agents = [_FailingAgent()]
+        assert orch.run(verbose=False).status == "failed"
+        orch._agents = working
+        second = orch.run(verbose=False)
+        assert second.status == "success"
+        assert second.errors == []
+
+    def test_reset_keeps_errors_on_returned_result(self):
+        orch = PipelineOrchestrator()
+        orch._agents = [_FailingAgent()]
+        result = orch.run(verbose=False)
+        orch.reset()
+        assert len(result.errors) == 1

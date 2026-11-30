@@ -136,6 +136,8 @@ class PipelineOrchestrator:
         Returns:
             PipelineResult with all agent outputs and timing data.
         """
+        self.reset()
+
         if verbose:
             self._print_header()
 
@@ -194,7 +196,7 @@ class PipelineOrchestrator:
             total_duration_ms=round(total_ms, 2),
             timestamp=datetime.now(timezone.utc).isoformat(),
             status=status,
-            errors=self._errors,
+            errors=list(self._errors),
         )
 
     async def run_async(self, verbose: bool = True) -> PipelineResult:
