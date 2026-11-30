@@ -31,10 +31,12 @@ def format_duration(seconds: float) -> str:
     """
     if seconds < 0:
         return "0ms"
-    if seconds < 1:
+    # Compare rounded values so a duration never displays as "1000ms" or "60.00s".
+    if round(seconds * 1000) < 1000:
         return f"{seconds * 1000:.0f}ms"
-    if seconds < 60:
+    if round(seconds, 2) < 60:
         return f"{seconds:.2f}s"
+    seconds = max(seconds, 60.0)
     minutes = int(seconds // 60)
     secs = int(seconds % 60)
     if minutes < 60:
