@@ -11,8 +11,20 @@ All notable changes to the AI PM Agents Suite.
 - Removed unreferenced pipeline code: the `timed` decorator and the `truncate_text`, `create_severity_badge`, `format_table`, `severity_to_number`, and `format_correlation` helpers (#18). Verified against the full pytest suite.
 - Corrected the ai-gtm-skill-library reference in Related Work to 37 skills.
 
+### Fixed
+
+- `pip install -e .` failed because setuptools discovered both `agents` and `pipeline`.
+- `sanitize_output` left the last six digits of unseparated card numbers in place, and prefixed API keys (`sk-ant-`, `sk-proj-`, `github_pat_`) were not detected.
+- Long numeric IDs were reported as phone numbers, and allowed email domains were case-sensitive.
+- Orchestrator re-runs carried over errors from the previous run.
+- The CLI exits non-zero when the pipeline fails, creates missing output directories, and honours `PIPELINE_LOG_LEVEL`.
+- Duration and negative currency formatting at unit boundaries.
+- Resetting the dashboard mid-run no longer lets the in-flight agent write into the reset state.
+
 ### Added
 
+- GitHub Actions workflow covering the pytest suite, dashboard lint, and build.
+- Accessible labels for the dashboard chat controls and toasts.
 - Line-ending normalization to LF in `.gitattributes`.
 
 ## [1.0.0] — 2026-05-29

@@ -18,7 +18,7 @@ python -m venv .venv
 pip install -r requirements.txt
 cd pipelines/feedback-to-strategy
 pip install -e ".[dev]"
-pytest                            # 103 tests
+pytest                            # 127 tests
 pipeline run                      # full pipeline
 ```
 
@@ -30,7 +30,7 @@ ai-pm-agents-suite/
 ├── pipelines/feedback-to-strategy/      Sequential 6-agent pipeline
 │   ├── pipeline/                         Python package
 │   ├── agents/                           Per-agent docs + configs
-│   ├── tests/                            Pytest suite (103 tests)
+│   ├── tests/                            Pytest suite (127 tests)
 │   └── pyproject.toml                    Pipeline package definition
 ├── agents/                               Standalone single-purpose agents
 ├── docs/                                 Architecture, overview, agent catalog
