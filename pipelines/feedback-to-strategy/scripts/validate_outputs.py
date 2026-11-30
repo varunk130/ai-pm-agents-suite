@@ -62,8 +62,8 @@ def main() -> None:
 
             if isinstance(output, expected_type):
                 # Verify serialization round-trip
-                data = output.model_dump()
-                restored = expected_type(**data)
+                if expected_type(**output.model_dump()) != output:
+                    raise ValueError("output changed after a serialization round-trip")
                 console.print(f"  [green]✓[/green] Agent {number} ({name}): Valid {expected_type.__name__}")
             else:
                 console.print(f"  [red]✗[/red] Agent {number} ({name}): Wrong type — got {type(output).__name__}")
