@@ -49,6 +49,9 @@ def run(verbose: bool, output: str | None) -> None:
     color = status_color.get(result.status, "white")
     console.print(f"\n[{color}]Pipeline finished: {result.status}[/{color}]")
 
+    if result.status == "failed":
+        raise SystemExit(1)
+
 
 @main.command(name="agents")
 def list_agents() -> None:

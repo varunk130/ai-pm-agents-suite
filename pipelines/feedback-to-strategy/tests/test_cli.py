@@ -1,0 +1,29 @@
+"""
+Tests for the CLI.
+
+All data is 100% synthetic. Built by Varun Kulkarni.
+"""
+
+from __future__ import annotations
+
+from click.testing import CliRunner
+
+from pipeline import cli
+from pipeline.models import PipelineResult
+
+
+def _stub_run(monkeypatch, status):
+    result = PipelineResult(
+        agent_outputs={}, total_duration_ms=1.0, timestamp="2026-01-01", status=status, errors=[]
+    )
+    monkeypatch.setattr(cli.PipelineOrchestrator, "run", lambda self, verbose=True: result)
+
+
+def test_run_exits_nonzero_when_pipeline_fails(monkeypatch):
+    _stub_run(monkeypatch, "failed")
+    assert CliRunner().invoke(cli.main, ["run", "--quiet"]).exit_code == 1
+
+
+def test_run_exits_zero_on_success(monkeypatch):
+    _stub_run(monkeypatch, "success")
+    assert CliRunner().invoke(cli.main, ["run", "--quiet"]).exit_code == 0
