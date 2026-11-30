@@ -118,3 +118,10 @@ class TestOrchestratorRerun:
         result = orch.run(verbose=False)
         orch.reset()
         assert len(result.errors) == 1
+
+
+class TestOrchestratorAsync:
+    async def test_run_async_matches_sync(self):
+        result = await PipelineOrchestrator().run_async(verbose=False)
+        assert result.status == "success"
+        assert len(result.agent_outputs) == 6

@@ -207,8 +207,7 @@ class PipelineOrchestrator:
         synchronous pipeline in a thread executor to avoid blocking the
         event loop.
         """
-        loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(None, self.run, verbose)
+        return await asyncio.to_thread(self.run, verbose)
 
     def get_agent_output(self, agent_number: int) -> Any:
         """Retrieve the output for a specific agent after a run."""
