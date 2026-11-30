@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 PHONE_PATTERN = re.compile(
-    r"(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}"
+    r"(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)"
 )
 SSN_PATTERN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 CREDIT_CARD_PATTERN = re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b")
@@ -28,7 +28,8 @@ IP_ADDRESS_PATTERN = re.compile(
     r"\b(?:\d{1,3}\.){3}\d{1,3}\b"
 )
 API_KEY_PATTERN = re.compile(
-    r"(?:sk-[a-zA-Z0-9]{20,}|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36})"
+    r"(?:\bsk-(?:ant-|proj-)[a-zA-Z0-9_-]{20,}|sk-[a-zA-Z0-9]{20,}"
+    r"|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36}|github_pat_[a-zA-Z0-9_]{20,})"
 )
 
 SENSITIVE_PATTERNS = {
@@ -68,7 +69,7 @@ def validate_no_pii(text: str, config: SecurityConfig | None = None) -> list[str
         # Filter out allowed domains
         real_emails = [
             e for e in emails
-            if not any(e.endswith(f"@{d}") for d in cfg.allowed_domains)
+            if not any(e.lower().endswith(f"@{d.lower()}") for d in cfg.allowed_domains)
         ]
         if real_emails:
             violations.append(
@@ -94,10 +95,12 @@ def sanitize_output(text: str) -> str:
     """Remove or redact potential sensitive patterns from text."""
     result = text
     result = EMAIL_PATTERN.sub("[EMAIL REDACTED]", result)
-    result = PHONE_PATTERN.sub("[PHONE REDACTED]", result)
-    result = SSN_PATTERN.sub("[SSN REDACTED]", result)
-    result = CREDIT_CARD_PATTERN.sub("[CARD REDACTED]", result)
+    # Longer, more specific patterns run first: otherwise the phone pattern consumes
+    # the first 10 digits of a card number and leaves the rest in the output.
     result = API_KEY_PATTERN.sub("[KEY REDACTED]", result)
+    result = CREDIT_CARD_PATTERN.sub("[CARD REDACTED]", result)
+    result = SSN_PATTERN.sub("[SSN REDACTED]", result)
+    result = PHONE_PATTERN.sub("[PHONE REDACTED]", result)
     return result
 
 

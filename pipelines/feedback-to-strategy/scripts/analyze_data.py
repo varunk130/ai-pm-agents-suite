@@ -21,8 +21,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from pipeline.data.feedback_data import SYNTHETIC_TICKETS, get_feedback_summary
-from pipeline.data.metrics_data import MONTHLY_METRICS, compute_trend_analysis
+from pipeline.data.feedback_data import get_feedback_summary
+from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.utils.formatting import format_currency, format_percentage
 
 

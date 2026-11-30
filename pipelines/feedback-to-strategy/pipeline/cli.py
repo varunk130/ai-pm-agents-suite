@@ -10,6 +10,7 @@ Built by Varun Kulkarni.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import click
 from rich.console import Console
@@ -21,6 +22,7 @@ from pipeline.config import PipelineConfig
 from pipeline.data.feedback_data import get_feedback_summary
 from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.orchestrator import PipelineOrchestrator
+from pipeline.utils.logging import configure_logging
 
 console = Console()
 
@@ -37,17 +39,23 @@ def main() -> None:
 def run(verbose: bool, output: str | None) -> None:
     """Execute the full 6-agent pipeline."""
     config = PipelineConfig()
+    configure_logging(level=config.log_level)
     orchestrator = PipelineOrchestrator(config)
     result = orchestrator.run(verbose=verbose)
 
     if output:
-        with open(output, "w") as f:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as f:
             json.dump(result.model_dump(), f, indent=2, default=str)
         console.print(f"\n[green]Results written to {output}[/green]")
 
     status_color = {"success": "green", "partial": "yellow", "failed": "red"}
     color = status_color.get(result.status, "white")
     console.print(f"\n[{color}]Pipeline finished: {result.status}[/{color}]")
+
+    if result.status == "failed":
+        raise SystemExit(1)
 
 
 @main.command(name="agents")

@@ -6,7 +6,6 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
-import pytest
 
 from pipeline.utils.security import (
     SecurityConfig,
@@ -29,9 +28,19 @@ class TestValidateNoPII:
         violations = validate_no_pii("Email test@example.com for info.")
         assert violations == []
 
+    def test_allowed_domains_ignore_case(self):
+        assert validate_no_pii("Email Test@Example.COM for info.") == []
+
     def test_detects_phone(self):
         violations = validate_no_pii("Call 555-123-4567 for support.")
         assert any("phone" in v.lower() for v in violations)
+
+    def test_long_digit_run_is_not_a_phone(self):
+        assert validate_no_pii("Order 123456789012345 shipped.") == []
+
+    def test_detects_phone_formats(self):
+        for phone in ("5551234567", "(555) 123-4567", "+1 555 123 4567", "1-555-123-4567"):
+            assert validate_no_pii(f"Call {phone}."), phone
 
     def test_detects_ssn(self):
         violations = validate_no_pii("SSN: 123-45-6789")
@@ -40,6 +49,14 @@ class TestValidateNoPII:
     def test_detects_api_key(self):
         violations = validate_no_pii("Key: sk-abcdefghijklmnopqrstuvwxyz1234")
         assert any("api key" in v.lower() or "key" in v.lower() for v in violations)
+
+    def test_detects_prefixed_api_keys(self):
+        # Assembled at runtime so secret scanners do not flag this file.
+        body = "a1B2c3D4e5" * 3
+        for prefix in ("sk-ant-" + "api03-", "sk-proj-", "github" + "_pat_"):
+            key = prefix + body
+            assert validate_no_pii(f"Key: {key}"), prefix
+            assert sanitize_output(f"Key: {key}") == "Key: [KEY REDACTED]"
 
     def test_custom_config(self):
         config = SecurityConfig(check_phone=False)
@@ -60,6 +77,10 @@ class TestSanitizeOutput:
     def test_redacts_ssn(self):
         result = sanitize_output("SSN: 123-45-6789 is sensitive")
         assert "[SSN REDACTED]" in result
+
+    def test_redacts_whole_card_number(self):
+        for card in ("4111111111111111", "4111 1111 1111 1111", "4111-1111-1111-1111"):
+            assert sanitize_output(f"Card: {card}.") == "Card: [CARD REDACTED]."
 
     def test_clean_text_unchanged(self):
         text = "This is clean synthetic text with no sensitive data."
