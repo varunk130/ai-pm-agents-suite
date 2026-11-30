@@ -42,11 +42,13 @@ export function usePipelineRunner() {
   const [completedCount, setCompletedCount] = useState(0);
 
   const timerRef = useRef(null);
+  const stepIntervalRef = useRef(null);
   const runningRef = useRef(false);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (stepIntervalRef.current) clearInterval(stepIntervalRef.current);
     };
   }, []);
 
@@ -76,6 +78,7 @@ export function usePipelineRunner() {
           currentStep++;
           if (currentStep >= totalSteps) {
             clearInterval(stepInterval);
+            stepIntervalRef.current = null;
 
             setAgentStates((prev) => ({
               ...prev,
@@ -106,6 +109,7 @@ export function usePipelineRunner() {
             }));
           }
         }, stepDuration);
+        stepIntervalRef.current = stepInterval;
       }),
     []
   );
@@ -148,6 +152,11 @@ export function usePipelineRunner() {
 
   const reset = useCallback(() => {
     runningRef.current = false;
+    // Stop the in-flight agent too, or it would finish into the freshly reset state.
+    if (stepIntervalRef.current) {
+      clearInterval(stepIntervalRef.current);
+      stepIntervalRef.current = null;
+    }
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
