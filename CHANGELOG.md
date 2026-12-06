@@ -13,6 +13,7 @@ All notable changes to the AI PM Agents Suite.
 - `pipeline data` labels NPS, CSAT, and MRR correctly, formats MRR as currency, and signs percentage changes.
 - Removed the duplicated sections from CONTRIBUTING.md and fixed its Python setup steps.
 - Docs now describe the actual file-naming convention (PascalCase components, camelCase hooks and data).
+- The root README opens with verbatim excerpts of pipeline output and a smaller badge row, and documents the retry policy.
 
 ### Fixed
 
