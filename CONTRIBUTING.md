@@ -38,7 +38,7 @@ ai-pm-agents-suite/
 
 ## Conventions
 
-- **JavaScript/React**: ES modules, functional components with hooks, kebab-case files, PascalCase components, Tailwind utility classes.
+- **JavaScript/React**: ES modules, functional components with hooks, PascalCase component files (`AgentNode.jsx`), camelCase hooks and data modules, Tailwind utility classes.
 - **Python**: Black-formatted (line length 100), `snake_case` modules, type hints required on public functions.
 - **No external UI libraries** — components are hand-rolled.
 - **All data is synthetic.** Never commit real customer data, credentials, or PII.

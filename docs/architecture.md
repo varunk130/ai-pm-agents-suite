@@ -67,4 +67,4 @@ Each standalone agent lives in [`agents/<name>/`](../agents/) and ships with:
 - **React 19 + Vite 7 + Tailwind CSS v4**
 - Zero external UI libraries — every component is hand-rolled
 - Custom hooks for state: `usePipelineRunner` (pipeline state machine), `useTypewriter` (RAF-based reveal effect)
-- File naming: kebab-case for files, PascalCase for component names
+- File naming: PascalCase component files matching the component (`AgentNode.jsx`), camelCase hooks and data modules (`usePipelineRunner.js`)
