@@ -95,11 +95,16 @@ export function AgentDetailPanel({ agent, agentState, agentOutput }) {
   const displayContent = getDisplayContent();
 
   const handleCopy = async () => {
-    if (displayContent) {
+    if (!displayContent) return;
+    // navigator.clipboard is undefined outside secure contexts (e.g. a LAN IP over
+    // http) and writeText rejects when permission is denied.
+    try {
       await navigator.clipboard.writeText(displayContent);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
