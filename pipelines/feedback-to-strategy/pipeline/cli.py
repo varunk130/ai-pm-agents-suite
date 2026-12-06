@@ -49,7 +49,7 @@ def main() -> None:
     "--max-retries",
     type=click.IntRange(0, 10),
     default=None,
-    help="Extra attempts per failing agent (default: PIPELINE_MAX_RETRIES or 3).",
+    help="Extra attempts per failing agent (default: PIPELINE_MAX_RETRIES or 0).",
 )
 def run(verbose: bool, output: str | None, max_retries: int | None) -> None:
     """Execute the full 6-agent pipeline."""

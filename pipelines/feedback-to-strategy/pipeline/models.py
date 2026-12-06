@@ -321,7 +321,16 @@ class PipelineResult(BaseModel):
     total_duration_ms: float = Field(..., ge=0)
     agent_timings_ms: dict[str, float] = Field(
         default_factory=dict,
-        description="Wall-clock duration per agent keyed by 'agent_N', including failed agents",
+        description=(
+            "Time spent running each agent keyed by 'agent_N', summed over attempts and "
+            "excluding retry backoff; includes failed agents"
+        ),
+    )
+    agent_wall_times_ms: dict[str, float] = Field(
+        default_factory=dict,
+        description=(
+            "Wall-clock time per agent keyed by 'agent_N', including retry backoff sleeps"
+        ),
     )
     agent_attempts: dict[str, int] = Field(
         default_factory=dict,

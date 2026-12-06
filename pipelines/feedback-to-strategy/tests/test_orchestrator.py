@@ -6,8 +6,12 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
+import random
+import time
+
 import pytest
 
+from pipeline.agents.base import TransientAgentError
 from pipeline.config import PipelineConfig
 from pipeline.models import PipelineResult
 from pipeline.orchestrator import PipelineOrchestrator
@@ -108,6 +112,11 @@ class _FailingAgent:
         raise RuntimeError("boom")
 
 
+class _TransientFailingAgent(_FailingAgent):
+    def run(self, context):
+        raise TransientAgentError("rate limited")
+
+
 class TestOrchestratorRerun:
     def test_rerun_does_not_carry_over_errors(self):
         orch = PipelineOrchestrator(PipelineConfig(max_retries=0))
@@ -146,7 +155,7 @@ class _FlakyAgent:
     def run(self, context):
         self.calls += 1
         if self.calls <= self.failures:
-            raise TimeoutError("model call timed out")
+            raise TransientAgentError("model call timed out")
         return self._real.run(context)
 
     def format_output(self, output):
@@ -159,6 +168,7 @@ def _orchestrator(max_retries, backoff=0.5):
     )
     sleeps = []
     orch._sleep = sleeps.append
+    orch._uniform = lambda low, high: high  # jitter pinned to the cap
     return orch, sleeps
 
 
@@ -175,20 +185,40 @@ class TestOrchestratorRetries:
 
     def test_gives_up_after_max_retries(self):
         orch, sleeps = _orchestrator(max_retries=2)
-        orch._agents = [_FailingAgent()]
+        orch._agents = [_TransientFailingAgent()]
         result = orch.run(verbose=False)
         assert result.status == "failed"
         assert result.agent_attempts == {"agent_1": 3}
         assert sleeps == [0.5, 1.0]
-        assert result.errors == ["Agent 1 (Failing) failed after 3 attempts: boom"]
+        assert result.errors == ["Agent 1 (Failing) failed after 3 attempts: rate limited"]
 
-    def test_zero_retries_fails_fast(self):
-        orch, sleeps = _orchestrator(max_retries=0)
+    def test_non_transient_error_is_not_retried(self):
+        orch, sleeps = _orchestrator(max_retries=3)
         orch._agents = [_FailingAgent()]
         result = orch.run(verbose=False)
+        assert result.status == "failed"
         assert result.agent_attempts == {"agent_1": 1}
         assert sleeps == []
         assert result.errors == ["Agent 1 (Failing) failed: boom"]
+
+    @pytest.mark.parametrize("exc", [TimeoutError("t"), ConnectionError("c"), ValueError("v")])
+    def test_only_transient_agent_error_is_retried(self, exc):
+        class Raiser(_FailingAgent):
+            def run(self, context):
+                raise exc
+
+        orch, sleeps = _orchestrator(max_retries=3)
+        orch._agents = [Raiser()]
+        assert orch.run(verbose=False).agent_attempts == {"agent_1": 1}
+        assert sleeps == []
+
+    def test_zero_retries_fails_fast(self):
+        orch, sleeps = _orchestrator(max_retries=0)
+        orch._agents = [_TransientFailingAgent()]
+        result = orch.run(verbose=False)
+        assert result.agent_attempts == {"agent_1": 1}
+        assert sleeps == []
+        assert result.errors == ["Agent 1 (Failing) failed: rate limited"]
 
     def test_missing_upstream_is_not_retried(self):
         orch, sleeps = _orchestrator(max_retries=3)
@@ -198,6 +228,54 @@ class TestOrchestratorRetries:
         assert result.agent_attempts == {"agent_2": 1}
         assert sleeps == []
         assert "missing upstream output(s) agent_1" in result.errors[0]
+
+    def test_backoff_uses_full_jitter(self):
+        orch, sleeps = _orchestrator(max_retries=3)
+        bounds = []
+        orch._uniform = lambda low, high: bounds.append((low, high)) or high / 4
+        orch._agents = [_TransientFailingAgent()]
+        orch.run(verbose=False)
+        assert bounds == [(0, 0.5), (0, 1.0), (0, 2.0)]
+        assert sleeps == [0.125, 0.25, 0.5]
+
+    def test_jittered_delays_stay_within_cap(self):
+        orch, sleeps = _orchestrator(max_retries=5)
+        orch._uniform = random.Random(7).uniform
+        orch._agents = [_TransientFailingAgent()]
+        orch.run(verbose=False)
+        caps = [0.5 * 2**n for n in range(5)]
+        assert len(sleeps) == 5
+        assert all(0 <= d <= cap for d, cap in zip(sleeps, caps))
+        assert sleeps != caps
+
+    def test_agent_timings_exclude_backoff_sleep(self):
+        orch, _ = _orchestrator(max_retries=1, backoff=0.2)
+        orch._sleep = time.sleep
+        orch._agents[0] = _FlakyAgent(orch._agents[0], failures=1)
+        result = orch.run(verbose=False)
+        assert result.status == "success"
+        assert result.agent_timings_ms["agent_1"] < 200
+        assert result.agent_wall_times_ms["agent_1"] >= 200
+        assert result.agent_wall_times_ms["agent_1"] >= result.agent_timings_ms["agent_1"]
+
+    def test_agent_timings_sum_every_attempt(self):
+        class SlowTransient(_FailingAgent):
+            def run(self, context):
+                time.sleep(0.02)
+                raise TransientAgentError("slow")
+
+        orch, sleeps = _orchestrator(max_retries=2)
+        orch._agents = [SlowTransient()]
+        result = orch.run(verbose=False)
+        assert result.agent_attempts == {"agent_1": 3}
+        assert sleeps  # backoff was requested but stubbed out
+        assert result.agent_timings_ms["agent_1"] >= 60
+
+    def test_wall_times_reported_for_every_agent(self):
+        result = PipelineOrchestrator().run(verbose=False)
+        assert set(result.agent_wall_times_ms) == set(result.agent_timings_ms)
+        for key, ms in result.agent_timings_ms.items():
+            assert result.agent_wall_times_ms[key] >= ms
 
     def test_zero_backoff_does_not_sleep(self):
         orch, sleeps = _orchestrator(max_retries=1, backoff=0)
@@ -210,6 +288,16 @@ class TestOrchestratorRetries:
         orch._agents[0] = _FlakyAgent(orch._agents[0], failures=1)
         assert orch.run(verbose=False).agent_attempts["agent_1"] == 2
         assert orch.run(verbose=False).agent_attempts["agent_1"] == 1
+
+    def test_retries_are_off_by_default(self):
+        orch = PipelineOrchestrator()
+        sleeps = []
+        orch._sleep = sleeps.append
+        orch._agents = [_FailingAgent()]
+        result = orch.run(verbose=False)
+        assert PipelineConfig().max_retries == 0
+        assert result.agent_attempts == {"agent_1": 1}
+        assert sleeps == []
 
     @pytest.mark.parametrize("value", [-1, 11])
     def test_max_retries_is_bounded(self, value):
