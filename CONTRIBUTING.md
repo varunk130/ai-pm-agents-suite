@@ -17,7 +17,7 @@ source .venv/bin/activate        # macOS / Linux
 # .\.venv\Scripts\Activate.ps1   # Windows (PowerShell)
 cd pipelines/feedback-to-strategy
 pip install -e ".[dev]"
-pytest                            # 127 tests
+pytest                            # 145 tests
 pipeline run                      # full pipeline
 ```
 
@@ -29,7 +29,7 @@ ai-pm-agents-suite/
 ├── pipelines/feedback-to-strategy/      Sequential 6-agent pipeline
 │   ├── pipeline/                         Python package
 │   ├── agents/                           Per-agent docs + configs
-│   ├── tests/                            Pytest suite (127 tests)
+│   ├── tests/                            Pytest suite (145 tests)
 │   └── pyproject.toml                    Pipeline package definition
 ├── agents/                               Standalone single-purpose agents
 ├── docs/                                 Architecture, overview, agent catalog

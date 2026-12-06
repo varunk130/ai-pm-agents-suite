@@ -48,4 +48,4 @@ This is a unified suite of AI agents for product managers. It consolidates two e
 - `npm run dev` — frontend dev server.
 - `npm run build` — verify production build.
 - `npm run lint` — ESLint check.
-- `cd pipelines/feedback-to-strategy && pytest` — Python agent tests (127 tests).
+- `cd pipelines/feedback-to-strategy && pytest` — Python agent tests (145 tests).
