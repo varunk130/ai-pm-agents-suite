@@ -10,6 +10,9 @@ All notable changes to the AI PM Agents Suite.
 - Capitalized Markdown in the stakeholder-translator README.
 - Removed unreferenced pipeline code: the `timed` decorator and the `truncate_text`, `create_severity_badge`, `format_table`, `severity_to_number`, and `format_correlation` helpers (#18). Verified against the full pytest suite.
 - Corrected the ai-gtm-skill-library reference in Related Work to 37 skills.
+- `pipeline data` labels NPS, CSAT, and MRR correctly, formats MRR as currency, and signs percentage changes.
+- Removed the duplicated sections from CONTRIBUTING.md and fixed its Python setup steps.
+- Docs now describe the actual file-naming convention (PascalCase components, camelCase hooks and data).
 
 ### Fixed
 
@@ -20,12 +23,19 @@ All notable changes to the AI PM Agents Suite.
 - The CLI exits non-zero when the pipeline fails, creates missing output directories, and honours `PIPELINE_LOG_LEVEL`.
 - Duration and negative currency formatting at unit boundaries.
 - Resetting the dashboard mid-run no longer lets the in-flight agent write into the reset state.
+- Structured logs go to stderr, so `pipeline run --quiet` is quiet and stdout stays clean.
+- Upstream validation errors name the missing `agent_N` outputs (`UpstreamMissingError`).
+- `scripts/run_pipeline.py` exits non-zero on failure and honours `PIPELINE_LOG_LEVEL`.
+- Copying agent output no longer throws when the clipboard API is unavailable or denied.
 
 ### Added
 
 - GitHub Actions workflow covering the pytest suite, dashboard lint, and build.
 - Accessible labels for the dashboard chat controls and toasts.
 - Line-ending normalization to LF in `.gitattributes`.
+- Retry policy for failing agents: `PIPELINE_MAX_RETRIES` (now honoured, bounded 0–10) or `pipeline run --max-retries N`, with exponential backoff from `PIPELINE_RETRY_BACKOFF_SECONDS`. Missing upstream output is never retried.
+- `PipelineResult.agent_attempts` and `PipelineResult.agent_timings_ms` in the JSON output.
+- ARIA state on the inputs toggle, agent cards, stakeholder tabs, and copy button.
 
 ## [1.0.0] — 2026-05-29
 

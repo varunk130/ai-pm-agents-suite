@@ -20,7 +20,7 @@ from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
-from pipeline.agents.base import BaseAgent
+from pipeline.agents.base import BaseAgent, UpstreamMissingError
 from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
 from pipeline.agents.data_scientist import DataScientistAgent
 from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
@@ -57,7 +57,9 @@ class PipelineOrchestrator:
         self._agents: list[BaseAgent] = []
         self._results: dict[str, Any] = {}
         self._agent_timings: dict[str, float] = {}
+        self._agent_attempts: dict[str, int] = {}
         self._errors: list[str] = []
+        self._sleep = time.sleep
         self._initialize_agents()
 
     def _initialize_agents(self) -> None:
@@ -72,6 +74,40 @@ class PipelineOrchestrator:
             except ValueError:
                 # Agent not in config — include with defaults
                 self._agents.append(agent)
+
+    def _run_with_retries(self, agent: BaseAgent, context: dict[str, Any]) -> Any:
+        """
+        Run ``agent`` and retry it on failure according to the config's retry policy.
+
+        Up to ``max_retries`` extra attempts are made, waiting
+        ``retry_backoff_seconds * 2**n`` before retry ``n``. Missing upstream
+        output is not retried: re-running cannot make the input appear.
+        The attempt count is recorded whether the agent succeeds or not.
+        """
+        key = f"agent_{agent.agent_number}"
+        max_retries = self.config.max_retries
+        attempt = 0
+        while True:
+            attempt += 1
+            self._agent_attempts[key] = attempt
+            try:
+                return agent.run(context)
+            except UpstreamMissingError:
+                raise
+            except Exception as exc:
+                if attempt > max_retries:
+                    raise
+                delay = self.config.retry_backoff_seconds * 2 ** (attempt - 1)
+                logger.warning(
+                    "agent_retry",
+                    agent=agent.name,
+                    attempt=attempt,
+                    max_attempts=max_retries + 1,
+                    delay_s=delay,
+                    error=str(exc),
+                )
+                if delay:
+                    self._sleep(delay)
 
     @property
     def agents(self) -> list[BaseAgent]:
@@ -114,6 +150,9 @@ class PipelineOrchestrator:
         for agent in self._agents:
             key = f"agent_{agent.agent_number}"
             status = "✅ Success" if key in self._results else "❌ Failed"
+            attempts = self._agent_attempts.get(key, 1)
+            if attempts > 1:
+                status += f" ({attempts} attempts)"
             duration = self._agent_timings.get(key, 0)
             table.add_row(
                 f"{agent.agent_number}. {agent.name}",
@@ -159,7 +198,7 @@ class PipelineOrchestrator:
 
                 try:
                     start_agent = time.perf_counter()
-                    output = agent.run(context)
+                    output = self._run_with_retries(agent, context)
                     duration_ms = (time.perf_counter() - start_agent) * 1000
 
                     key = f"agent_{agent.agent_number}"
@@ -175,7 +214,9 @@ class PipelineOrchestrator:
                     duration_ms = (time.perf_counter() - start_agent) * 1000
                     key = f"agent_{agent.agent_number}"
                     self._agent_timings[key] = duration_ms
-                    error_msg = f"Agent {agent.agent_number} ({agent.name}) failed: {exc}"
+                    attempts = self._agent_attempts.get(key, 1)
+                    suffix = f" after {attempts} attempts" if attempts > 1 else ""
+                    error_msg = f"Agent {agent.agent_number} ({agent.name}) failed{suffix}: {exc}"
                     self._errors.append(error_msg)
                     logger.error("agent_failed", agent=agent.name, error=str(exc))
 
@@ -194,6 +235,8 @@ class PipelineOrchestrator:
         return PipelineResult(
             agent_outputs={k: v.model_dump() for k, v in self._results.items()},
             total_duration_ms=round(total_ms, 2),
+            agent_timings_ms={k: round(v, 2) for k, v in self._agent_timings.items()},
+            agent_attempts=dict(self._agent_attempts),
             timestamp=datetime.now(timezone.utc).isoformat(),
             status=status,
             errors=list(self._errors),
@@ -218,4 +261,5 @@ class PipelineOrchestrator:
         """Reset the orchestrator for a fresh run."""
         self._results.clear()
         self._agent_timings.clear()
+        self._agent_attempts.clear()
         self._errors.clear()

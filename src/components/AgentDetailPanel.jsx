@@ -95,11 +95,16 @@ export function AgentDetailPanel({ agent, agentState, agentOutput }) {
   const displayContent = getDisplayContent();
 
   const handleCopy = async () => {
-    if (displayContent) {
+    if (!displayContent) return;
+    // navigator.clipboard is undefined outside secure contexts (e.g. a LAN IP over
+    // http) and writeText rejects when permission is denied.
+    try {
       await navigator.clipboard.writeText(displayContent);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -135,6 +140,7 @@ export function AgentDetailPanel({ agent, agentState, agentOutput }) {
               onClick={handleCopy}
               className="rounded-md border border-[#1A1F2E] bg-[#0E1117] p-2 text-[#D1D5DB] transition-colors hover:border-[#2A3344] hover:text-[#F4F4F5]"
               title="Copy output"
+              aria-label={copied ? 'Output copied' : 'Copy output'}
             >
               {copied ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
             </button>

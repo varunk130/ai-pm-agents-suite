@@ -7,11 +7,13 @@ export function AgentOutputTabs({ tabs = [], activeTab, onTabChange, children })
 
   return (
     <div>
-      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-[#1A1F2E]">
+      <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-[#1A1F2E]">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
             onClick={() => onTabChange(tab.id)}
             className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
               activeTab === tab.id
@@ -23,7 +25,7 @@ export function AgentOutputTabs({ tabs = [], activeTab, onTabChange, children })
           </button>
         ))}
       </div>
-      <div>{children}</div>
+      <div role="tabpanel">{children}</div>
     </div>
   );
 }

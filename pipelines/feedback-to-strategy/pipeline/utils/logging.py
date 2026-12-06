@@ -22,6 +22,9 @@ def configure_logging(
     """
     Configure structlog with the specified level and format.
 
+    Logs are written to stderr so they never interleave with results printed
+    to stdout (for example when piping ``pipeline run`` into another tool).
+
     Args:
         level: Logging level (DEBUG, INFO, WARNING, ERROR).
         format_type: 'console' for human-readable, 'json' for structured.
@@ -44,7 +47,7 @@ def configure_logging(
         ],
         wrapper_class=structlog.make_filtering_bound_logger(log_level),
         context_class=dict,
-        logger_factory=structlog.PrintLoggerFactory(),
+        logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
         cache_logger_on_first_use=True,
     )
 

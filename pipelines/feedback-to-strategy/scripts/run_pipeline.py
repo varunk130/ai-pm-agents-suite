@@ -26,24 +26,30 @@ from pipeline.utils.logging import configure_logging
 def main() -> None:
     """Execute the pipeline and display results."""
     console = Console()
-    configure_logging(level="INFO")
+    config = PipelineConfig()
+    configure_logging(level=config.log_level)
 
     console.print("[bold cyan]AI PM Agents Suite — Pipeline Runner[/bold cyan]")
     console.print("[dim]All data is 100% synthetic. Built by Varun Kulkarni.[/dim]\n")
 
-    config = PipelineConfig()
     orchestrator = PipelineOrchestrator(config)
 
     result = orchestrator.run(verbose=True)
 
     console.print(f"\n[bold]Pipeline Status:[/bold] {result.status}")
     console.print(f"[bold]Total Duration:[/bold] {result.total_duration_ms:.0f}ms")
-    console.print(f"[bold]Agents Run:[/bold] {len(result.agent_outputs)}/6")
+    console.print(
+        f"[bold]Agents Run:[/bold] {len(result.agent_outputs)}/{len(orchestrator.agents)}"
+    )
 
     if result.errors:
         console.print("\n[red]Errors:[/red]")
         for err in result.errors:
             console.print(f"  • {err}")
+
+    if result.status == "failed":
+        console.print("\n[red]Pipeline execution failed.[/red]")
+        raise SystemExit(1)
 
     console.print("\n[green]Pipeline execution complete.[/green]")
 

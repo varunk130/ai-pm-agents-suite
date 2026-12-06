@@ -26,6 +26,15 @@ from pipeline.utils.logging import configure_logging
 
 console = Console()
 
+# Display labels for the trend table; ``str.title()`` would render "Nps" and "Mrr".
+TREND_METRIC_LABELS: dict[str, str] = {
+    "nps": "NPS",
+    "churn_rate": "Churn Rate (%)",
+    "support_tickets": "Support Tickets",
+    "csat": "CSAT",
+    "mrr": "MRR",
+}
+
 
 @click.group()
 @click.version_option(version=__version__, prog_name="pipeline")
@@ -36,9 +45,16 @@ def main() -> None:
 @main.command()
 @click.option("--verbose/--quiet", default=True, help="Show detailed output.")
 @click.option("--output", "-o", type=click.Path(), default=None, help="Write JSON output to file.")
-def run(verbose: bool, output: str | None) -> None:
+@click.option(
+    "--max-retries",
+    type=click.IntRange(0, 10),
+    default=None,
+    help="Extra attempts per failing agent (default: PIPELINE_MAX_RETRIES or 3).",
+)
+def run(verbose: bool, output: str | None, max_retries: int | None) -> None:
     """Execute the full 6-agent pipeline."""
-    config = PipelineConfig()
+    overrides = {} if max_retries is None else {"max_retries": max_retries}
+    config = PipelineConfig(**overrides)
     configure_logging(level=config.log_level)
     orchestrator = PipelineOrchestrator(config)
     result = orchestrator.run(verbose=verbose)
@@ -137,14 +153,15 @@ def data() -> None:
     metrics_table.add_column("End", justify="right")
     metrics_table.add_column("Change", justify="right")
 
-    for key in ["nps", "churn_rate", "support_tickets", "csat", "mrr"]:
+    for key, label in TREND_METRIC_LABELS.items():
         t = trends[key]
-        change_str = f"{t['change']}%"
-        color = "red" if "worsening" in str(t.get("direction", "")) or "declining" in str(t.get("direction", "")) else "green"
+        change_str = f"{t['change']:+}%"
+        color = "red" if t.get("direction") in {"worsening", "declining"} else "green"
+        prefix = "$" if key == "mrr" else ""
         metrics_table.add_row(
-            key.replace("_", " ").title(),
-            str(t["start"]),
-            str(t["end"]),
+            label,
+            f"{prefix}{t['start']:,}",
+            f"{prefix}{t['end']:,}",
             f"[{color}]{change_str}[/{color}]",
         )
     console.print(metrics_table)

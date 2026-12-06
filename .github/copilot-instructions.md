@@ -13,7 +13,7 @@ This is a unified suite of AI agents for product managers. It consolidates two e
 
 - **Frontend (root)**: React 19 + Vite 7 + Tailwind CSS v4. Zero external UI libraries — components are hand-rolled.
 - **Pipeline backend** (`pipelines/feedback-to-strategy/`): Python, sequential agents with typed structured outputs.
-- **Standalone agents** (`agents/`): Python, each self-contained with its own SKILL.md and samples.
+- **Standalone agents** (`agents/`): Markdown skill definitions, each self-contained with its own SKILL.md and README.md.
 - **State management**: custom hooks (`usePipelineRunner`, `useTypewriter`).
 
 ## Code conventions
@@ -23,7 +23,7 @@ This is a unified suite of AI agents for product managers. It consolidates two e
 - Functional components with hooks only (no class components).
 - One component per file with a named export.
 - Tailwind utility classes for styling, CSS custom properties for theming.
-- File naming: kebab-case for files, PascalCase for component names.
+- File naming: components in PascalCase files matching the component (`AgentNode.jsx`); hooks and data modules in camelCase (`usePipelineRunner.js`, `agent1Output.js`).
 - Use `const` by default, `let` when reassignment is needed, never `var`.
 
 ### Python
@@ -48,4 +48,4 @@ This is a unified suite of AI agents for product managers. It consolidates two e
 - `npm run dev` — frontend dev server.
 - `npm run build` — verify production build.
 - `npm run lint` — ESLint check.
-- `cd pipelines/feedback-to-strategy && pytest` — Python agent tests (127 tests).
+- `cd pipelines/feedback-to-strategy && pytest` — Python agent tests (145 tests).

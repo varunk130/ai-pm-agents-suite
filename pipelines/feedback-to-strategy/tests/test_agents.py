@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pytest
 
+from pipeline.agents.base import UpstreamMissingError
 from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
 from pipeline.agents.data_scientist import DataScientistAgent
 from pipeline.agents.metrics_narrator import MetricsNarratorAgent
@@ -229,9 +230,11 @@ class TestContextAccumulation:
 
     def test_agent3_requires_both_upstream(self, agent1_output):
         agent = MetricsNarratorAgent()
-        # Missing agent_2 should fail validation
-        with pytest.raises(ValueError):
+        # Missing agent_2 should fail validation and name what is missing
+        with pytest.raises(UpstreamMissingError, match="missing upstream output\\(s\\) agent_2$") as exc:
             agent.run({"agent_1": agent1_output})
+        assert exc.value.missing == ["agent_2"]
+        assert exc.value.agent_name == "Metrics Narrator"
 
     def test_full_chain_succeeds(self):
         """Run the full chain sequentially and verify all outputs."""

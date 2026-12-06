@@ -37,7 +37,7 @@ This is a unified suite of AI agents for product managers. It consolidates two c
 - Functional components with hooks only (no class components).
 - One component per file.
 - Tailwind utility classes for styling; CSS custom properties for theming.
-- kebab-case filenames, PascalCase component names.
+- Component files are PascalCase and match the component (`AgentNode.jsx`); hooks and data modules are camelCase (`usePipelineRunner.js`).
 - `const` by default, `let` when reassignment is needed, never `var`.
 - No inline styles — use Tailwind or CSS classes.
 
