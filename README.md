@@ -29,8 +29,8 @@ From 50 synthetic feedback tickets and six months of synthetic product metrics, 
 | 1. Customer Feedback Pipeline | Analyzed 50 synthetic tickets across 10 themes. Total ARR at risk: $76,410,000. Top priority: Security & Compliance. |
 | 2. Data Scientist | Cross-referenced 10 themes against 6 metrics over 6 months. Identified 36 correlations and 3 customer cohorts. |
 | 3. Metrics Narrator | NPS dropped from 42 to 28 (-33.33%) over 6 months. The decline is accelerating — the last 3 months saw a steeper drop than the first 3. |
-| 4. Chief of Staff | …we recommend a 12-week Full-Stack Platform Hardening initiative targeting the top 3 themes: Security & Compliance, API Performance, Data Management. |
-| 5. PRD Architect | Platform Hardening Initiative — Security & Compliance, API Performance, Data Management |
+| 4. Chief of Staff | **Recommended: Option A — Full-Stack Platform Hardening.** With an opportunity score of 80.2/100 and $76,410,000 ARR at risk, the data strongly supports a comprehensive approach. |
+| 5. PRD Architect | *As an enterprise API consumer, I need consistent sub-second response times so that my integration doesn't timeout during peak hours.* Acceptance: P95 API latency ≤ 500ms under normal load · Success metric: monthly churn reduction from 3.8% to ≤ 2.5% |
 | 6. Stakeholder Translator | *Executive:* $550K investment with $5-8M annual revenue protection ROI · Decision needed within 2 weeks — before Q2 sprint planning locks |
 
 The full result also carries the options and premortem, user stories and success metrics, and
