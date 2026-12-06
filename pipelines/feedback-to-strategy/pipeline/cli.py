@@ -45,9 +45,16 @@ def main() -> None:
 @main.command()
 @click.option("--verbose/--quiet", default=True, help="Show detailed output.")
 @click.option("--output", "-o", type=click.Path(), default=None, help="Write JSON output to file.")
-def run(verbose: bool, output: str | None) -> None:
+@click.option(
+    "--max-retries",
+    type=click.IntRange(0, 10),
+    default=None,
+    help="Extra attempts per failing agent (default: PIPELINE_MAX_RETRIES or 3).",
+)
+def run(verbose: bool, output: str | None, max_retries: int | None) -> None:
     """Execute the full 6-agent pipeline."""
-    config = PipelineConfig()
+    overrides = {} if max_retries is None else {"max_retries": max_retries}
+    config = PipelineConfig(**overrides)
     configure_logging(level=config.log_level)
     orchestrator = PipelineOrchestrator(config)
     result = orchestrator.run(verbose=verbose)

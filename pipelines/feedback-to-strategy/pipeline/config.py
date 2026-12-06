@@ -121,7 +121,18 @@ class PipelineConfig(BaseSettings):
     )
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     output_format: Literal["rich", "json", "plain"] = "rich"
-    max_retries: int = 3
+    max_retries: int = Field(
+        default=3,
+        ge=0,
+        le=10,
+        description="Extra attempts for an agent that raises, before it is marked failed.",
+    )
+    retry_backoff_seconds: float = Field(
+        default=0.5,
+        ge=0,
+        le=60,
+        description="Delay before the first retry; doubles on each subsequent retry.",
+    )
     timeout_seconds: int = 120
 
     # Agent configs built from defaults
