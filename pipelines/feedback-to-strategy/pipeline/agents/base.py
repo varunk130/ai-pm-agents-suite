@@ -18,6 +18,18 @@ import structlog
 from pipeline.config import AgentConfig
 
 
+class UpstreamMissingError(ValueError):
+    """Raised when an agent runs without the upstream outputs it depends on."""
+
+    def __init__(self, agent_name: str, missing: list[str]) -> None:
+        self.agent_name = agent_name
+        self.missing = list(missing)
+        super().__init__(
+            f"Input validation failed for {agent_name}: "
+            f"missing upstream output(s) {', '.join(self.missing)}"
+        )
+
+
 class BaseAgent(ABC):
     """
     Abstract base class for every agent in the pipeline.
@@ -73,18 +85,16 @@ class BaseAgent(ABC):
             A Pydantic model matching this agent's output contract.
         """
 
+    def missing_upstream(self, context: dict[str, Any]) -> list[str]:
+        """Return the required ``agent_N`` keys that are absent from ``context``."""
+        return [key for key in self.required_upstream_agents if key not in context]
+
     def validate_input(self, context: dict[str, Any]) -> bool:
         """Validate that required upstream outputs are present."""
-        required = self.required_upstream_agents
-        for agent_key in required:
-            if agent_key not in context:
-                self._logger.warning(
-                    "missing_upstream_output",
-                    agent=self.name,
-                    missing=agent_key,
-                )
-                return False
-        return True
+        missing = self.missing_upstream(context)
+        if missing:
+            self._logger.warning("missing_upstream_output", agent=self.name, missing=missing)
+        return not missing
 
     @property
     def required_upstream_agents(self) -> list[str]:
@@ -107,8 +117,9 @@ class BaseAgent(ABC):
         start = time.perf_counter()
 
         if not self.validate_input(context):
-            self._logger.error("validation_failed", agent=self.name)
-            raise ValueError(f"Input validation failed for {self.name}")
+            missing = self.missing_upstream(context)
+            self._logger.error("validation_failed", agent=self.name, missing=missing)
+            raise UpstreamMissingError(self.name, missing)
 
         result = self.process(context)
         self._execution_time_ms = (time.perf_counter() - start) * 1000
