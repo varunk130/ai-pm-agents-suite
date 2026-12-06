@@ -229,7 +229,6 @@ class PipelineOrchestrator:
 
                 except Exception as exc:
                     self._agent_wall_times[key] = (time.perf_counter() - start_agent) * 1000
-                    self._agent_timings.setdefault(key, 0.0)
                     attempts = self._agent_attempts.get(key, 1)
                     suffix = f" after {attempts} attempts" if attempts > 1 else ""
                     error_msg = f"Agent {agent.agent_number} ({agent.name}) failed{suffix}: {exc}"
