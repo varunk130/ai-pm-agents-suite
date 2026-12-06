@@ -1,17 +1,20 @@
 /**
  * InputDataPanel — Shows the two input data sources as expandable cards.
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Database, BarChart3, ChevronDown, ChevronUp } from 'lucide-react';
 
 export function InputDataPanel({ feedbackCount = 50, metricsMonths = 6 }) {
   const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
 
   return (
     <div className="mb-4">
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+        aria-controls={panelId}
         className="flex w-full items-center justify-between rounded-lg border border-[#1A1F2E] bg-[#0E1117] px-4 py-3 text-left transition-colors hover:border-[#2A3344] hover:bg-[#11151F]"
       >
         <div className="flex items-center gap-3">
@@ -24,14 +27,14 @@ export function InputDataPanel({ feedbackCount = 50, metricsMonths = 6 }) {
           </span>
         </div>
         {expanded ? (
-          <ChevronUp className="h-4 w-4 text-[#B4B4BB]" />
+          <ChevronUp aria-hidden="true" className="h-4 w-4 text-[#B4B4BB]" />
         ) : (
-          <ChevronDown className="h-4 w-4 text-[#B4B4BB]" />
+          <ChevronDown aria-hidden="true" className="h-4 w-4 text-[#B4B4BB]" />
         )}
       </button>
 
       {expanded && (
-        <div className="mt-2 grid grid-cols-1 gap-2 animate-fade-in sm:grid-cols-2">
+        <div id={panelId} className="mt-2 grid grid-cols-1 gap-2 animate-fade-in sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-lg border border-[#1A1F2E] bg-[#0A0D14] px-4 py-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2A3344] bg-[#11151F]">
               <Database className="h-4 w-4 text-[#818CF8]" />

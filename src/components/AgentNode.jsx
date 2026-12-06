@@ -17,6 +17,7 @@ export function AgentNode({ agent, state = {}, isSelected = false, onSelect }) {
     <button
       type="button"
       onClick={() => onSelect?.(agent.id)}
+      aria-pressed={isSelected}
       className={`group relative w-full overflow-hidden rounded-xl border p-4 text-left transition-all duration-200 ${
         isSelected
           ? 'border-[#3A2A66] bg-[#11111E]'
