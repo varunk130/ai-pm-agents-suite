@@ -2,22 +2,39 @@
 
 <img src="assets/hero.svg" alt="AI PM Agents Suite — A 6-agent pipeline plus 3 standalone copilots for product managers" width="100%"/>
 
-# 🧠 AI PM Agents Suite
+# AI PM Agents Suite
 
 **A unified collection of AI agents for product managers — a 6-agent orchestrated pipeline plus 3 standalone single-purpose agents, all in one place.**
 
-[![Claude](https://img.shields.io/badge/Powered_by-Claude-6366F1?style=for-the-badge)](https://claude.ai)
-[![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-6366F1?style=for-the-badge)](https://claude.ai/code)
-[![GitHub Copilot](https://img.shields.io/badge/GitHub-Copilot_Ready-22272E?style=for-the-badge)](https://github.com/features/copilot)
-[![License](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](./LICENSE)
+[![CI](https://github.com/varunk130/ai-pm-agents-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/varunk130/ai-pm-agents-suite/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)
+![React 19](https://img.shields.io/badge/react-19-61DAFB)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10B981)](./LICENSE)
 
-[**Quick Start**](#quick-start) · [**What's Inside**](#whats-inside) · [**When to use which**](#when-to-use-which) · [**Documentation**](#documentation)
+[**Sample output**](#what-the-pipeline-produces) · [**Quick Start**](#quick-start) · [**What's Inside**](#whats-inside) · [**When to use which**](#when-to-use-which) · [**Documentation**](#documentation)
 
 </div>
 
 **Built by [Varun Kulkarni](https://github.com/varunk130)** · Works with Claude Code & GitHub Copilot · [Contributing](./CONTRIBUTING.md)
 
 > **⚠️ Disclaimer:** All data in this project is entirely synthetic and mock-generated for demonstration purposes. No real customer data, proprietary information, or actual business metrics were used.
+
+## What the pipeline produces
+
+From 50 synthetic feedback tickets and six months of synthetic product metrics, one run of
+`python -m pipeline.cli run --output results.json` produces (excerpts, verbatim):
+
+| Agent | Output |
+|-------|--------|
+| 1. Customer Feedback Pipeline | Analyzed 50 synthetic tickets across 10 themes. Total ARR at risk: $76,410,000. Top priority: Security & Compliance. |
+| 2. Data Scientist | Cross-referenced 10 themes against 6 metrics over 6 months. Identified 36 correlations and 3 customer cohorts. |
+| 3. Metrics Narrator | NPS dropped from 42 to 28 (-33.33%) over 6 months. The decline is accelerating — the last 3 months saw a steeper drop than the first 3. |
+| 4. Chief of Staff | …we recommend a 12-week Full-Stack Platform Hardening initiative targeting the top 3 themes: Security & Compliance, API Performance, Data Management. |
+| 5. PRD Architect | Platform Hardening Initiative — Security & Compliance, API Performance, Data Management |
+| 6. Stakeholder Translator | *Executive:* $550K investment with $5-8M annual revenue protection ROI · Decision needed within 2 weeks — before Q2 sprint planning locks |
+
+The full result also carries the options and premortem, user stories and success metrics, and
+tailored messages for engineering, the board, customers, and sales.
 
 ---
 
