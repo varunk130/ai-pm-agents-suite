@@ -34,7 +34,7 @@ All notable changes to the AI PM Agents Suite.
 - Accessible labels for the dashboard chat controls and toasts.
 - Line-ending normalization to LF in `.gitattributes`.
 - Opt-in retry policy for failing agents: `PIPELINE_MAX_RETRIES` (now honoured, bounded 0–10, default 0) or `pipeline run --max-retries N`, with exponential backoff and full jitter from `PIPELINE_RETRY_BACKOFF_SECONDS`. Only `TransientAgentError` is retried; any other exception, including missing upstream output, fails the agent immediately.
-- `PipelineResult.agent_attempts` and `PipelineResult.agent_timings_ms` in the JSON output.
+- `PipelineResult.agent_attempts`, `PipelineResult.agent_timings_ms` (agent run time, excluding retry backoff), and `PipelineResult.agent_wall_times_ms` (including backoff) in the JSON output.
 - ARIA state on the inputs toggle, agent cards, stakeholder tabs, and copy button.
 
 ## [1.0.0] — 2026-05-29

@@ -58,6 +58,7 @@ class PipelineOrchestrator:
         self._agents: list[BaseAgent] = []
         self._results: dict[str, Any] = {}
         self._agent_timings: dict[str, float] = {}
+        self._agent_wall_times: dict[str, float] = {}
         self._agent_attempts: dict[str, int] = {}
         self._errors: list[str] = []
         self._sleep = time.sleep
@@ -87,16 +88,19 @@ class PipelineOrchestrator:
         the same rate limit do not retry in lockstep. Any other
         exception (including missing upstream output) propagates on the first
         attempt, because re-running a deterministic failure reproduces it.
-        The attempt count is recorded whether the agent succeeds or not.
+        The attempt count and the time spent inside ``agent.run`` (summed
+        over attempts, excluding backoff sleeps) are recorded whether the
+        agent succeeds or not.
         """
         key = f"agent_{agent.agent_number}"
         max_retries = self.config.max_retries
         attempt = 0
+        self._agent_timings[key] = 0.0
         while True:
             attempt += 1
             self._agent_attempts[key] = attempt
             try:
-                return agent.run(context)
+                return self._timed_attempt(key, agent, context)
             except TransientAgentError as exc:
                 if attempt > max_retries:
                     raise
@@ -113,6 +117,14 @@ class PipelineOrchestrator:
                 )
                 if delay:
                     self._sleep(delay)
+
+    def _timed_attempt(self, key: str, agent: BaseAgent, context: dict[str, Any]) -> Any:
+        """Run one attempt of ``agent`` and add its duration to ``agent_timings``."""
+        start = time.perf_counter()
+        try:
+            return agent.run(context)
+        finally:
+            self._agent_timings[key] += (time.perf_counter() - start) * 1000
 
     @property
     def agents(self) -> list[BaseAgent]:
@@ -201,24 +213,23 @@ class PipelineOrchestrator:
                     total=None,
                 )
 
+                key = f"agent_{agent.agent_number}"
+                start_agent = time.perf_counter()
                 try:
-                    start_agent = time.perf_counter()
                     output = self._run_with_retries(agent, context)
-                    duration_ms = (time.perf_counter() - start_agent) * 1000
+                    self._agent_wall_times[key] = (time.perf_counter() - start_agent) * 1000
+                    duration_ms = self._agent_timings[key]
 
-                    key = f"agent_{agent.agent_number}"
                     context[key] = output
                     self._results[key] = output
-                    self._agent_timings[key] = duration_ms
 
                     progress.update(task_id, completed=True)
                     if verbose:
                         self._print_agent_result(agent, output, duration_ms)
 
                 except Exception as exc:
-                    duration_ms = (time.perf_counter() - start_agent) * 1000
-                    key = f"agent_{agent.agent_number}"
-                    self._agent_timings[key] = duration_ms
+                    self._agent_wall_times[key] = (time.perf_counter() - start_agent) * 1000
+                    self._agent_timings.setdefault(key, 0.0)
                     attempts = self._agent_attempts.get(key, 1)
                     suffix = f" after {attempts} attempts" if attempts > 1 else ""
                     error_msg = f"Agent {agent.agent_number} ({agent.name}) failed{suffix}: {exc}"
@@ -241,6 +252,7 @@ class PipelineOrchestrator:
             agent_outputs={k: v.model_dump() for k, v in self._results.items()},
             total_duration_ms=round(total_ms, 2),
             agent_timings_ms={k: round(v, 2) for k, v in self._agent_timings.items()},
+            agent_wall_times_ms={k: round(v, 2) for k, v in self._agent_wall_times.items()},
             agent_attempts=dict(self._agent_attempts),
             timestamp=datetime.now(timezone.utc).isoformat(),
             status=status,
@@ -266,5 +278,6 @@ class PipelineOrchestrator:
         """Reset the orchestrator for a fresh run."""
         self._results.clear()
         self._agent_timings.clear()
+        self._agent_wall_times.clear()
         self._agent_attempts.clear()
         self._errors.clear()

@@ -71,7 +71,9 @@ attempt. An agent that calls an LLM or other network service should catch the
 client's retryable errors (timeouts, rate limits, 5xx) and re-raise them as
 `TransientAgentError`; validation and parsing errors should propagate as-is.
 
-The JSON result records `agent_attempts` and `agent_timings_ms` for every agent.
+The JSON result records, for every agent, `agent_attempts`, `agent_timings_ms`
+(time spent running the agent, summed over attempts and excluding backoff), and
+`agent_wall_times_ms` (wall-clock time including backoff sleeps).
 
 ### Programmatic
 

@@ -7,6 +7,7 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 from __future__ import annotations
 
 import random
+import time
 
 import pytest
 
@@ -246,6 +247,35 @@ class TestOrchestratorRetries:
         assert len(sleeps) == 5
         assert all(0 <= d <= cap for d, cap in zip(sleeps, caps))
         assert sleeps != caps
+
+    def test_agent_timings_exclude_backoff_sleep(self):
+        orch, _ = _orchestrator(max_retries=1, backoff=0.2)
+        orch._sleep = time.sleep
+        orch._agents[0] = _FlakyAgent(orch._agents[0], failures=1)
+        result = orch.run(verbose=False)
+        assert result.status == "success"
+        assert result.agent_timings_ms["agent_1"] < 200
+        assert result.agent_wall_times_ms["agent_1"] >= 200
+        assert result.agent_wall_times_ms["agent_1"] >= result.agent_timings_ms["agent_1"]
+
+    def test_agent_timings_sum_every_attempt(self):
+        class SlowTransient(_FailingAgent):
+            def run(self, context):
+                time.sleep(0.02)
+                raise TransientAgentError("slow")
+
+        orch, sleeps = _orchestrator(max_retries=2)
+        orch._agents = [SlowTransient()]
+        result = orch.run(verbose=False)
+        assert result.agent_attempts == {"agent_1": 3}
+        assert sleeps  # backoff was requested but stubbed out
+        assert result.agent_timings_ms["agent_1"] >= 60
+
+    def test_wall_times_reported_for_every_agent(self):
+        result = PipelineOrchestrator().run(verbose=False)
+        assert set(result.agent_wall_times_ms) == set(result.agent_timings_ms)
+        for key, ms in result.agent_timings_ms.items():
+            assert result.agent_wall_times_ms[key] >= ms
 
     def test_zero_backoff_does_not_sleep(self):
         orch, sleeps = _orchestrator(max_retries=1, backoff=0)
