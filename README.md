@@ -94,6 +94,18 @@ The React dashboard runs the full pipeline in the browser, streaming each agent'
 
 ![AI PM Agents Suite dashboard](./agents/screenshots/ai-pm-dashboard.png)
 
+## Retries
+
+Agent retries are off by default: the bundled agents are deterministic and make
+no network calls, so a failure would only repeat. Enable them with
+`pipeline run --max-retries N` or `PIPELINE_MAX_RETRIES` for agents that call an
+LLM or other network service. Only `TransientAgentError` is retried, with
+exponential backoff and full jitter; any other error fails the agent at once.
+`agent_timings_ms` in the JSON result is agent run time, and
+`agent_wall_times_ms` adds the backoff. See the
+[pipeline README](./pipelines/feedback-to-strategy/pipeline/README.md#retry-policy)
+for how an agent should raise `TransientAgentError`.
+
 ## Documentation
 
 - [`docs/overview.md`](./docs/overview.md) — what this suite is and how it's organized
