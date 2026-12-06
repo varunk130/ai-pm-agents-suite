@@ -211,6 +211,16 @@ class TestOrchestratorRetries:
         assert orch.run(verbose=False).agent_attempts["agent_1"] == 2
         assert orch.run(verbose=False).agent_attempts["agent_1"] == 1
 
+    def test_retries_are_off_by_default(self):
+        orch = PipelineOrchestrator()
+        sleeps = []
+        orch._sleep = sleeps.append
+        orch._agents = [_FailingAgent()]
+        result = orch.run(verbose=False)
+        assert PipelineConfig().max_retries == 0
+        assert result.agent_attempts == {"agent_1": 1}
+        assert sleeps == []
+
     @pytest.mark.parametrize("value", [-1, 11])
     def test_max_retries_is_bounded(self, value):
         with pytest.raises(ValueError):

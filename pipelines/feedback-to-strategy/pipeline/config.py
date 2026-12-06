@@ -122,10 +122,13 @@ class PipelineConfig(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     output_format: Literal["rich", "json", "plain"] = "rich"
     max_retries: int = Field(
-        default=3,
+        default=0,
         ge=0,
         le=10,
-        description="Extra attempts for an agent that raises, before it is marked failed.",
+        description=(
+            "Extra attempts for an agent that raises a transient error, before it is "
+            "marked failed. Off by default: the bundled agents are deterministic."
+        ),
     )
     retry_backoff_seconds: float = Field(
         default=0.5,

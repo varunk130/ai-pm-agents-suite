@@ -57,9 +57,10 @@ pipeline run --max-retries 5
 
 ### Retry policy
 
-An agent that raises is retried before it is marked failed. The number of extra
-attempts comes from `--max-retries`, then `PIPELINE_MAX_RETRIES`, then the default
-of 3. Retries back off exponentially from `PIPELINE_RETRY_BACKOFF_SECONDS`
+Retries are off by default. The bundled agents are deterministic and make no
+network calls, so re-running a failed agent gives the same failure and only delays
+the report. The number of extra attempts comes from `--max-retries`, then
+`PIPELINE_MAX_RETRIES`, then the default of 0. Retries back off exponentially from `PIPELINE_RETRY_BACKOFF_SECONDS`
 (default 0.5s: 0.5s, 1s, 2s, ...). An agent whose upstream outputs are missing is
 not retried, since re-running cannot produce them. The JSON result records
 `agent_attempts` and `agent_timings_ms` for every agent.
