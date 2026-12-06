@@ -47,3 +47,13 @@ def test_run_honours_log_level_setting(monkeypatch):
     monkeypatch.setenv("PIPELINE_LOG_LEVEL", "ERROR")
     assert CliRunner().invoke(cli.main, ["run", "--quiet"]).exit_code == 0
     assert levels == ["ERROR"]
+
+
+def test_data_uses_readable_metric_labels():
+    result = CliRunner().invoke(cli.main, ["data"])
+    assert result.exit_code == 0
+    for label in ("NPS", "CSAT", "MRR", "Churn Rate (%)"):
+        assert label in result.output
+    assert "Nps" not in result.output and "Mrr" not in result.output
+    assert "$2,850,000" in result.output
+    assert "+80.95%" in result.output
