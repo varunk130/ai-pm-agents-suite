@@ -30,6 +30,26 @@ class UpstreamMissingError(ValueError):
         )
 
 
+class TransientAgentError(RuntimeError):
+    """
+    Raised by an agent when a failure may succeed if the agent is run again.
+
+    The orchestrator retries only this error type (up to ``max_retries``);
+    every other exception fails the agent on the first attempt. The bundled
+    agents are deterministic and never raise it. An agent that calls an LLM
+    or another network service should catch the client's retryable errors
+    (timeouts, connection resets, HTTP 429 and 5xx) and re-raise them::
+
+        try:
+            response = client.messages.create(...)
+        except (anthropic.APITimeoutError, anthropic.RateLimitError) as exc:
+            raise TransientAgentError(f"{self.name}: {exc}") from exc
+
+    Leave validation, parsing, and 4xx errors alone: retrying them repeats
+    the same failure.
+    """
+
+
 class BaseAgent(ABC):
     """
     Abstract base class for every agent in the pipeline.

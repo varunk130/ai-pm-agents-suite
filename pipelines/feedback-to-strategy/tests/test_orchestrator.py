@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from pipeline.agents.base import TransientAgentError
 from pipeline.config import PipelineConfig
 from pipeline.models import PipelineResult
 from pipeline.orchestrator import PipelineOrchestrator
@@ -108,6 +109,11 @@ class _FailingAgent:
         raise RuntimeError("boom")
 
 
+class _TransientFailingAgent(_FailingAgent):
+    def run(self, context):
+        raise TransientAgentError("rate limited")
+
+
 class TestOrchestratorRerun:
     def test_rerun_does_not_carry_over_errors(self):
         orch = PipelineOrchestrator(PipelineConfig(max_retries=0))
@@ -146,7 +152,7 @@ class _FlakyAgent:
     def run(self, context):
         self.calls += 1
         if self.calls <= self.failures:
-            raise TimeoutError("model call timed out")
+            raise TransientAgentError("model call timed out")
         return self._real.run(context)
 
     def format_output(self, output):
@@ -175,20 +181,40 @@ class TestOrchestratorRetries:
 
     def test_gives_up_after_max_retries(self):
         orch, sleeps = _orchestrator(max_retries=2)
-        orch._agents = [_FailingAgent()]
+        orch._agents = [_TransientFailingAgent()]
         result = orch.run(verbose=False)
         assert result.status == "failed"
         assert result.agent_attempts == {"agent_1": 3}
         assert sleeps == [0.5, 1.0]
-        assert result.errors == ["Agent 1 (Failing) failed after 3 attempts: boom"]
+        assert result.errors == ["Agent 1 (Failing) failed after 3 attempts: rate limited"]
 
-    def test_zero_retries_fails_fast(self):
-        orch, sleeps = _orchestrator(max_retries=0)
+    def test_non_transient_error_is_not_retried(self):
+        orch, sleeps = _orchestrator(max_retries=3)
         orch._agents = [_FailingAgent()]
         result = orch.run(verbose=False)
+        assert result.status == "failed"
         assert result.agent_attempts == {"agent_1": 1}
         assert sleeps == []
         assert result.errors == ["Agent 1 (Failing) failed: boom"]
+
+    @pytest.mark.parametrize("exc", [TimeoutError("t"), ConnectionError("c"), ValueError("v")])
+    def test_only_transient_agent_error_is_retried(self, exc):
+        class Raiser(_FailingAgent):
+            def run(self, context):
+                raise exc
+
+        orch, sleeps = _orchestrator(max_retries=3)
+        orch._agents = [Raiser()]
+        assert orch.run(verbose=False).agent_attempts == {"agent_1": 1}
+        assert sleeps == []
+
+    def test_zero_retries_fails_fast(self):
+        orch, sleeps = _orchestrator(max_retries=0)
+        orch._agents = [_TransientFailingAgent()]
+        result = orch.run(verbose=False)
+        assert result.agent_attempts == {"agent_1": 1}
+        assert sleeps == []
+        assert result.errors == ["Agent 1 (Failing) failed: rate limited"]
 
     def test_missing_upstream_is_not_retried(self):
         orch, sleeps = _orchestrator(max_retries=3)

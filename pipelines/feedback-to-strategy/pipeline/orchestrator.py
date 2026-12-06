@@ -20,7 +20,7 @@ from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
-from pipeline.agents.base import BaseAgent, UpstreamMissingError
+from pipeline.agents.base import BaseAgent, TransientAgentError
 from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
 from pipeline.agents.data_scientist import DataScientistAgent
 from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
@@ -77,11 +77,12 @@ class PipelineOrchestrator:
 
     def _run_with_retries(self, agent: BaseAgent, context: dict[str, Any]) -> Any:
         """
-        Run ``agent`` and retry it on failure according to the config's retry policy.
+        Run ``agent``, retrying it only when it raises ``TransientAgentError``.
 
         Up to ``max_retries`` extra attempts are made, waiting
-        ``retry_backoff_seconds * 2**n`` before retry ``n``. Missing upstream
-        output is not retried: re-running cannot make the input appear.
+        ``retry_backoff_seconds * 2**n`` before retry ``n``. Any other
+        exception (including missing upstream output) propagates on the first
+        attempt, because re-running a deterministic failure reproduces it.
         The attempt count is recorded whether the agent succeeds or not.
         """
         key = f"agent_{agent.agent_number}"
@@ -92,9 +93,7 @@ class PipelineOrchestrator:
             self._agent_attempts[key] = attempt
             try:
                 return agent.run(context)
-            except UpstreamMissingError:
-                raise
-            except Exception as exc:
+            except TransientAgentError as exc:
                 if attempt > max_retries:
                     raise
                 delay = self.config.retry_backoff_seconds * 2 ** (attempt - 1)

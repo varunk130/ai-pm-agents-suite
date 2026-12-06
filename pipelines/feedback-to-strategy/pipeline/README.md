@@ -58,12 +58,18 @@ pipeline run --max-retries 5
 ### Retry policy
 
 Retries are off by default. The bundled agents are deterministic and make no
-network calls, so re-running a failed agent gives the same failure and only delays
-the report. The number of extra attempts comes from `--max-retries`, then
-`PIPELINE_MAX_RETRIES`, then the default of 0. Retries back off exponentially from `PIPELINE_RETRY_BACKOFF_SECONDS`
-(default 0.5s: 0.5s, 1s, 2s, ...). An agent whose upstream outputs are missing is
-not retried, since re-running cannot produce them. The JSON result records
-`agent_attempts` and `agent_timings_ms` for every agent.
+network calls, so re-running a failed agent gives the same failure and only
+delays the report. The number of extra attempts comes from `--max-retries`, then
+`PIPELINE_MAX_RETRIES`, then the default of 0. Retries back off exponentially
+from `PIPELINE_RETRY_BACKOFF_SECONDS` (default 0.5s: 0.5s, 1s, 2s, ...).
+
+Only `TransientAgentError` (from `pipeline.agents.base`) is retried. Any other
+exception, including missing upstream output, fails the agent on the first
+attempt. An agent that calls an LLM or other network service should catch the
+client's retryable errors (timeouts, rate limits, 5xx) and re-raise them as
+`TransientAgentError`; validation and parsing errors should propagate as-is.
+
+The JSON result records `agent_attempts` and `agent_timings_ms` for every agent.
 
 ### Programmatic
 
