@@ -10,6 +10,7 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 from __future__ import annotations
 
 import asyncio
+import random
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -60,6 +61,7 @@ class PipelineOrchestrator:
         self._agent_attempts: dict[str, int] = {}
         self._errors: list[str] = []
         self._sleep = time.sleep
+        self._uniform = random.uniform
         self._initialize_agents()
 
     def _initialize_agents(self) -> None:
@@ -79,8 +81,10 @@ class PipelineOrchestrator:
         """
         Run ``agent``, retrying it only when it raises ``TransientAgentError``.
 
-        Up to ``max_retries`` extra attempts are made, waiting
-        ``retry_backoff_seconds * 2**n`` before retry ``n``. Any other
+        Up to ``max_retries`` extra attempts are made. Backoff uses full
+        jitter: before retry ``n`` the orchestrator sleeps a random time in
+        ``[0, retry_backoff_seconds * 2**n]``, so concurrent pipelines hitting
+        the same rate limit do not retry in lockstep. Any other
         exception (including missing upstream output) propagates on the first
         attempt, because re-running a deterministic failure reproduces it.
         The attempt count is recorded whether the agent succeeds or not.
@@ -96,13 +100,15 @@ class PipelineOrchestrator:
             except TransientAgentError as exc:
                 if attempt > max_retries:
                     raise
-                delay = self.config.retry_backoff_seconds * 2 ** (attempt - 1)
+                cap = self.config.retry_backoff_seconds * 2 ** (attempt - 1)
+                delay = self._uniform(0, cap)
                 logger.warning(
                     "agent_retry",
                     agent=agent.name,
                     attempt=attempt,
                     max_attempts=max_retries + 1,
-                    delay_s=delay,
+                    delay_s=round(delay, 3),
+                    backoff_cap_s=cap,
                     error=str(exc),
                 )
                 if delay:

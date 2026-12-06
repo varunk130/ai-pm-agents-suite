@@ -134,7 +134,7 @@ class PipelineConfig(BaseSettings):
         default=0.5,
         ge=0,
         le=60,
-        description="Delay before the first retry; doubles on each subsequent retry.",
+        description="Cap on the jittered delay before the first retry; doubles per retry.",
     )
     timeout_seconds: int = 120
 

@@ -61,7 +61,9 @@ Retries are off by default. The bundled agents are deterministic and make no
 network calls, so re-running a failed agent gives the same failure and only
 delays the report. The number of extra attempts comes from `--max-retries`, then
 `PIPELINE_MAX_RETRIES`, then the default of 0. Retries back off exponentially
-from `PIPELINE_RETRY_BACKOFF_SECONDS` (default 0.5s: 0.5s, 1s, 2s, ...).
+with full jitter: before retry *n* the pipeline sleeps a random time between 0
+and `PIPELINE_RETRY_BACKOFF_SECONDS * 2^(n-1)` (caps of 0.5s, 1s, 2s, ... by
+default), so parallel runs that hit the same rate limit spread out.
 
 Only `TransientAgentError` (from `pipeline.agents.base`) is retried. Any other
 exception, including missing upstream output, fails the agent on the first

@@ -6,6 +6,8 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
+import random
+
 import pytest
 
 from pipeline.agents.base import TransientAgentError
@@ -165,6 +167,7 @@ def _orchestrator(max_retries, backoff=0.5):
     )
     sleeps = []
     orch._sleep = sleeps.append
+    orch._uniform = lambda low, high: high  # jitter pinned to the cap
     return orch, sleeps
 
 
@@ -224,6 +227,25 @@ class TestOrchestratorRetries:
         assert result.agent_attempts == {"agent_2": 1}
         assert sleeps == []
         assert "missing upstream output(s) agent_1" in result.errors[0]
+
+    def test_backoff_uses_full_jitter(self):
+        orch, sleeps = _orchestrator(max_retries=3)
+        bounds = []
+        orch._uniform = lambda low, high: bounds.append((low, high)) or high / 4
+        orch._agents = [_TransientFailingAgent()]
+        orch.run(verbose=False)
+        assert bounds == [(0, 0.5), (0, 1.0), (0, 2.0)]
+        assert sleeps == [0.125, 0.25, 0.5]
+
+    def test_jittered_delays_stay_within_cap(self):
+        orch, sleeps = _orchestrator(max_retries=5)
+        orch._uniform = random.Random(7).uniform
+        orch._agents = [_TransientFailingAgent()]
+        orch.run(verbose=False)
+        caps = [0.5 * 2**n for n in range(5)]
+        assert len(sleeps) == 5
+        assert all(0 <= d <= cap for d, cap in zip(sleeps, caps))
+        assert sleeps != caps
 
     def test_zero_backoff_does_not_sleep(self):
         orch, sleeps = _orchestrator(max_retries=1, backoff=0)
