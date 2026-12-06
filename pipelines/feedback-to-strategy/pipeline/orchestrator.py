@@ -194,6 +194,7 @@ class PipelineOrchestrator:
         return PipelineResult(
             agent_outputs={k: v.model_dump() for k, v in self._results.items()},
             total_duration_ms=round(total_ms, 2),
+            agent_timings_ms={k: round(v, 2) for k, v in self._agent_timings.items()},
             timestamp=datetime.now(timezone.utc).isoformat(),
             status=status,
             errors=list(self._errors),

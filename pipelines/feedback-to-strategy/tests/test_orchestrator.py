@@ -51,6 +51,13 @@ class TestOrchestratorRun:
         result = orch.run(verbose=False)
         assert result.total_duration_ms > 0
 
+    def test_per_agent_timings_in_result(self):
+        result = PipelineOrchestrator().run(verbose=False)
+        assert set(result.agent_timings_ms) == {f"agent_{i}" for i in range(1, 7)}
+        assert all(ms >= 0 for ms in result.agent_timings_ms.values())
+        # Allow for rounding each value to 2 decimal places.
+        assert sum(result.agent_timings_ms.values()) <= result.total_duration_ms + 0.1
+
     def test_timestamp_present(self):
         orch = PipelineOrchestrator()
         result = orch.run(verbose=False)
@@ -110,6 +117,11 @@ class TestOrchestratorRerun:
         second = orch.run(verbose=False)
         assert second.status == "success"
         assert second.errors == []
+
+    def test_failed_agent_timing_is_reported(self):
+        orch = PipelineOrchestrator()
+        orch._agents = [_FailingAgent()]
+        assert "agent_1" in orch.run(verbose=False).agent_timings_ms
 
     def test_reset_keeps_errors_on_returned_result(self):
         orch = PipelineOrchestrator()

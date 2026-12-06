@@ -319,6 +319,10 @@ class PipelineResult(BaseModel):
         ..., description="Agent outputs keyed by 'agent_N'"
     )
     total_duration_ms: float = Field(..., ge=0)
+    agent_timings_ms: dict[str, float] = Field(
+        default_factory=dict,
+        description="Wall-clock duration per agent keyed by 'agent_N', including failed agents",
+    )
     timestamp: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat(),
         description="ISO timestamp of pipeline completion",
