@@ -84,7 +84,7 @@ class PipelineOrchestrator:
 
         Up to ``max_retries`` extra attempts are made. Backoff uses full
         jitter: before retry ``n`` the orchestrator sleeps a random time in
-        ``[0, retry_backoff_seconds * 2**n]``, so concurrent pipelines hitting
+        ``[0, retry_backoff_seconds * 2**(n-1)]`` (n starting at 1), so concurrent pipelines hitting
         the same rate limit do not retry in lockstep. Any other
         exception (including missing upstream output) propagates on the first
         attempt, because re-running a deterministic failure reproduces it.
