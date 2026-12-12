@@ -63,8 +63,7 @@ class ChiefOfStaffAgent(BaseAgent):
                 name="Option A: Full-Stack Platform Hardening",
                 description=(
                     f"Address the top 3 themes ({', '.join(top_themes)}) with a dedicated "
-                    f"cross-functional tiger team. Focus on API performance, security compliance, "
-                    f"and authentication reliability simultaneously."
+                    f"cross-functional tiger team working all three in parallel."
                 ),
                 pros=[
                     "Addresses root causes comprehensively",
