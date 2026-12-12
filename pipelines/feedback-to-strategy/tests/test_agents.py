@@ -122,6 +122,12 @@ class TestMetricsNarratorAgent:
             in agent3_output.executive_summary
         )
 
+    def test_mrr_decline_has_no_double_negative(self, agent3_output):
+        mrr = next(f for f in agent3_output.key_findings if f.title == "MRR Decline Trajectory")
+        change = abs(compute_trend_analysis()["mrr"]["change"])
+        assert f"a {change}% decline" in mrr.evidence
+        assert "a -" not in mrr.evidence
+
     def test_executive_summary_not_empty(self, agent3_output):
         assert len(agent3_output.executive_summary) > 20
 

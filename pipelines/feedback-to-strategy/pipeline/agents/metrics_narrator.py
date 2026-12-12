@@ -159,7 +159,7 @@ class MetricsNarratorAgent(BaseAgent):
                 title="MRR Decline Trajectory",
                 evidence=(
                     f"MRR dropped from ${trends['mrr']['start']:,} to ${trends['mrr']['end']:,}, "
-                    f"a {trends['mrr']['change']}% decline. "
+                    f"a {abs(trends['mrr']['change'])}% decline. "
                     f"Active users decreased by {abs(trends['active_users']['change'])}%."
                 ),
                 implication=(
