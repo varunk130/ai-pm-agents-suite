@@ -28,6 +28,15 @@ All notable changes to the AI PM Agents Suite.
 - Upstream validation errors name the missing `agent_N` outputs (`UpstreamMissingError`).
 - `scripts/run_pipeline.py` exits non-zero on failure and honours `PIPELINE_LOG_LEVEL`.
 - Copying agent output no longer throws when the clipboard API is unavailable or denied.
+- `pipeline run --verbose` shows a summary for the Chief of Staff, PRD Architect, and Stakeholder Translator instead of only the agent name.
+- Progress rows end with a check mark (or a red cross on failure) instead of staying on "Running Agent N...".
+- Agent summaries and error messages are escaped before Rich renders them, so a `[/b]` in an exception no longer aborts the run and Pydantic error details are no longer swallowed.
+- Long console summaries are cut at a word boundary with an ellipsis instead of mid-word.
+- The PRD problem statement states the NPS drop in points ("NPS dropped 14 points (from 42 to 28)") instead of "80%-equivalent opportunity points", and gives the top themes' share of ARR at risk next to the total.
+- Chief of Staff Option B names the two highest-ARR themes instead of naming Security & Compliance twice; Option A's ARR claim and description match its three target themes.
+- The Metrics Narrator summary counts only critical findings as critical, the MRR finding no longer reads "a -7.37% decline", and the ARR concentration finding gives the top theme's share of the total.
+- Data Scientist correlation insights use readable metric names ("churn rate", not `churn_rate`), and the retention funnel narrows at every stage with drop-offs measured against the previous stage.
+- Stakeholder communications describe workstreams for the actual top-priority themes, read their NPS, churn, CSAT, and ticket figures from the trend data, and the executive call to action no longer repeats its deadline reason.
 
 ### Added
 
