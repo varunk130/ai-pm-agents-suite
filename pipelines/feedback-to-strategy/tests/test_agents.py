@@ -90,6 +90,14 @@ class TestDataScientistAgent:
     def test_has_funnel_analysis(self, agent2_output):
         assert len(agent2_output.funnel_analysis) > 0
 
+    def test_funnel_narrows_and_drop_off_matches_values(self, agent2_output):
+        stages = agent2_output.funnel_analysis
+        assert stages[0].drop_off_pct == 0
+        for prev, cur in zip(stages, stages[1:]):
+            assert cur.value <= prev.value, cur.stage_name
+            expected = round((1 - cur.value / prev.value) * 100, 1)
+            assert cur.drop_off_pct == expected, cur.stage_name
+
     def test_missing_upstream_raises(self):
         agent = DataScientistAgent()
         with pytest.raises(ValueError, match="validation failed"):

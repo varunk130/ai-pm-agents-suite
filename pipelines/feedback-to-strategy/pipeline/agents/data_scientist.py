@@ -183,40 +183,28 @@ class DataScientistAgent(BaseAgent):
                 )
             )
 
-        # Funnel analysis — retention funnel from synthetic metrics
+        # Funnel analysis — retention funnel from synthetic metrics. Each stage is a
+        # subset of the one before, and drop-off is measured against that stage.
         latest = MONTHLY_METRICS[-1]
-        funnel: list[FunnelStage] = [
-            FunnelStage(
-                stage_name="Total Registered Users",
-                value=latest["active_users"] * 1.8,
-                drop_off_pct=0,
-                note="Estimated from active user ratio",
+        mau = float(latest["active_users"])
+        stages = [
+            ("Total Registered Users", mau * 1.8, "Estimated from active user ratio"),
+            ("Monthly Active Users", mau, "Users who logged in during the month"),
+            (
+                "Feature Adopters",
+                mau * latest["feature_adoption"] / 100,
+                "Users engaging with core features",
             ),
-            FunnelStage(
-                stage_name="Monthly Active Users",
-                value=float(latest["active_users"]),
-                drop_off_pct=round((1 - 1 / 1.8) * 100, 1),
-                note="Users who logged in during the month",
-            ),
-            FunnelStage(
-                stage_name="Feature Adopters",
-                value=latest["active_users"] * latest["feature_adoption"] / 100,
-                drop_off_pct=round(100 - latest["feature_adoption"], 1),
-                note="Users engaging with core features",
-            ),
-            FunnelStage(
-                stage_name="Power Users",
-                value=latest["active_users"] * 0.15,
-                drop_off_pct=round(100 - 15 / (latest["feature_adoption"] / 100 + 0.01), 1),
-                note="Users in top engagement quartile",
-            ),
-            FunnelStage(
-                stage_name="Promoters (NPS 9-10)",
-                value=latest["active_users"] * max(latest["nps"], 0) / 100,
-                drop_off_pct=round(100 - max(latest["nps"], 0), 1),
-                note="Users likely to recommend the product",
-            ),
+            ("Power Users", mau * 0.15, "Top 15% of active users by engagement"),
         ]
+        funnel: list[FunnelStage] = []
+        previous: float | None = None
+        for stage_name, value, note in stages:
+            drop_off = 0.0 if not previous else round((1 - value / previous) * 100, 1)
+            funnel.append(
+                FunnelStage(stage_name=stage_name, value=value, drop_off_pct=drop_off, note=note)
+            )
+            previous = value
 
         stat_summary = (
             f"Analyzed {len(correlations)} theme×metric correlations across "
