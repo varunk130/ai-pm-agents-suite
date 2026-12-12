@@ -336,3 +336,23 @@ class TestVerboseOutput:
         out = orch.console.file.getvalue()
         assert "✗ Agent 1: Failing" in out
         assert "Running Agent" not in out
+
+    def test_error_text_is_not_parsed_as_markup(self):
+        class _BracketError(_FailingAgent):
+            def run(self, context):
+                raise ValueError("bad value [/b] [type=value_error, input_value=3]")
+
+        orch = _captured_orchestrator(max_retries=0)
+        orch._agents = [_BracketError()]
+        result = orch.run(verbose=True)
+        assert result.status == "failed"
+        out = orch.console.file.getvalue()
+        assert "[/b] [type=value_error, input_value=3]" in out
+
+    def test_summary_text_is_not_parsed_as_markup(self):
+        orch = _captured_orchestrator()
+        agent = orch.agents[0]
+        original = agent.format_output
+        agent.format_output = lambda output: original(output) + " [/i] [link=x]"
+        orch.run(verbose=True)
+        assert "[/i] [link=x]" in orch.console.file.getvalue()

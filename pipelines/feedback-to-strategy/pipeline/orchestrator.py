@@ -17,6 +17,7 @@ from typing import Any
 
 import structlog
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
@@ -147,7 +148,7 @@ class PipelineOrchestrator:
 
     def _print_agent_result(self, agent: BaseAgent, output: Any, duration_ms: float) -> None:
         """Print a summary panel for an agent's result."""
-        summary = agent.format_output(output)
+        summary = escape(agent.format_output(output))
         self.console.print(
             Panel(
                 f"[bold]{summary}[/bold]\n"
@@ -248,7 +249,7 @@ class PipelineOrchestrator:
 
                     if verbose:
                         self.console.print(
-                            f"  [red]✗ {agent.name} failed: {exc}[/red]"
+                            f"  [red]✗ {agent.name} failed: {escape(str(exc))}[/red]"
                         )
 
         total_ms = (time.perf_counter() - start_total) * 1000
