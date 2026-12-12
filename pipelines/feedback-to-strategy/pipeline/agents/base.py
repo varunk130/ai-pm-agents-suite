@@ -18,6 +18,19 @@ import structlog
 from pipeline.config import AgentConfig
 
 
+SUMMARY_MAX_CHARS = 200
+
+
+def _shorten(text: str, limit: int = SUMMARY_MAX_CHARS) -> str:
+    """Cut ``text`` to at most ``limit`` characters at a word boundary, adding '…'."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:—-") + "…"
+
+
 class UpstreamMissingError(ValueError):
     """Raised when an agent runs without the upstream outputs it depends on."""
 
@@ -126,8 +139,8 @@ class BaseAgent(ABC):
         if hasattr(output, "model_dump"):
             data = output.model_dump()
             summary = data.get("summary", data.get("executive_summary", ""))
-            return f"[{self.name}] {summary[:200]}"
-        return str(output)[:200]
+            return f"[{self.name}] {_shorten(summary)}"
+        return _shorten(str(output))
 
     # ---- Execution wrapper ----
 

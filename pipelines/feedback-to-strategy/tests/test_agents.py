@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from pipeline.agents.base import UpstreamMissingError
+from pipeline.agents.base import SUMMARY_MAX_CHARS, UpstreamMissingError
 from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
 from pipeline.agents.data_scientist import METRIC_LABELS, DataScientistAgent
 from pipeline.agents.metrics_narrator import MetricsNarratorAgent
@@ -367,3 +367,17 @@ class TestFormatOutput:
         summary = StakeholderTranslatorAgent().format_output(agent6_output)
         for audience in agent6_output.communications:
             assert audience in summary
+
+    def test_long_summary_is_cut_at_a_word_boundary(self, agent3_output):
+        summary = agent3_output.executive_summary
+        assert len(summary) > SUMMARY_MAX_CHARS  # the bundled summary is long
+        text = MetricsNarratorAgent().format_output(agent3_output)
+        body = text[len("[Metrics Narrator] "):]
+        assert body.endswith("…")
+        assert len(body) <= SUMMARY_MAX_CHARS
+        assert summary.startswith(body[:-1])
+        assert summary[len(body) - 1] == " "  # cut falls between words
+
+    def test_short_summary_is_unchanged(self, agent1_output):
+        text = FeedbackPipelineAgent().format_output(agent1_output)
+        assert text == f"[Customer Feedback Pipeline] {agent1_output.summary}"
