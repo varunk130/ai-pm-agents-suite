@@ -266,6 +266,13 @@ class TestStakeholderTranslatorAgent:
             assert len(comm.content) > 20, f"{audience} communication is too short"
             assert len(comm.key_points) >= 1
 
+    def test_executive_call_to_action_states_deadline_once(self, agent4_output, agent6_output):
+        cta = agent6_output.communications["executive"].call_to_action
+        assert cta.endswith(f"within {agent4_output.decision_deadline}.")
+        assert cta.count("sprint planning") == agent4_output.decision_deadline.count(
+            "sprint planning"
+        )
+
     def test_correct_tones(self, agent6_output):
         expected_tones = {
             "engineering": "technical",

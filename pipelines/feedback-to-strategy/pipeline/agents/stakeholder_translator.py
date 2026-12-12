@@ -153,7 +153,7 @@ class StakeholderTranslatorAgent(BaseAgent):
             ],
             call_to_action=(
                 f"Approve the Platform Hardening initiative and resource allocation "
-                f"within {agent4.decision_deadline} to align with Q2 sprint planning."
+                f"within {agent4.decision_deadline}."
             ),
         )
 
