@@ -15,7 +15,11 @@ from pipeline.agents.data_scientist import METRIC_LABELS, DataScientistAgent
 from pipeline.agents.metrics_narrator import MetricsNarratorAgent
 from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
 from pipeline.agents.prd_architect import PRDArchitectAgent
-from pipeline.agents.stakeholder_translator import StakeholderTranslatorAgent
+from pipeline.agents.stakeholder_translator import (
+    WORKSTREAMS,
+    StakeholderTranslatorAgent,
+    _workstream,
+)
 from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.models import (
     Agent1Output,
@@ -183,6 +187,11 @@ class TestChiefOfStaffAgent:
         agent = ChiefOfStaffAgent()
         assert agent.agent_number == 4
 
+    def test_option_a_only_names_top_themes(self, agent1_output, agent4_output):
+        description = agent4_output.options[0].description.lower()
+        for name in agent1_output.priority_ranking[3:]:
+            assert name.lower() not in description, name
+
     def test_option_b_names_two_distinct_themes(self, agent1_output, agent4_output):
         by_arr = sorted(agent1_output.themes, key=lambda t: t.total_arr_impact, reverse=True)
         first, second = by_arr[0].name, by_arr[1].name
@@ -265,6 +274,28 @@ class TestStakeholderTranslatorAgent:
         for audience, comm in agent6_output.communications.items():
             assert len(comm.content) > 20, f"{audience} communication is too short"
             assert len(comm.key_points) >= 1
+
+    def test_workstreams_follow_top_themes(self, agent1_output, agent6_output):
+        top = agent1_output.priority_ranking[:3]
+        engineering = agent6_output.communications["engineering"].content
+        customer = agent6_output.communications["customer"].content
+        for name in top:
+            heading = WORKSTREAMS[name].heading
+            assert f". {heading}**" in engineering
+            assert f"**{heading}**" in customer
+        # Authentication ranks outside the top three in the bundled data.
+        assert "Authentication" not in top
+        assert WORKSTREAMS["Authentication"].heading not in engineering
+        for audience in ("board", "customer", "sales"):
+            content = agent6_output.communications[audience].content
+            assert "authentication" not in content.lower(), audience
+
+    def test_unknown_theme_gets_generic_workstream(self, agent1_output):
+        theme = agent1_output.themes[0].model_copy(update={"name": "Widget Sync"})
+        ws = _workstream(theme)
+        assert ws.heading == "Widget Sync"
+        assert ws.short == "widget sync"
+        assert any(str(theme.ticket_count) in item for item in ws.engineering)
 
     def test_executive_call_to_action_states_deadline_once(self, agent4_output, agent6_output):
         cta = agent6_output.communications["executive"].call_to_action

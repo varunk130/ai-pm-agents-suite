@@ -10,6 +10,7 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from pipeline.agents.base import BaseAgent
@@ -20,7 +21,111 @@ from pipeline.models import (
     Agent5Output,
     Agent6Output,
     StakeholderCommunication,
+    ThemeAnalysis,
 )
+
+
+@dataclass(frozen=True)
+class Workstream:
+    """How one feedback theme is described to each audience."""
+
+    heading: str
+    engineering: tuple[str, ...]
+    customer: str
+    short: str
+
+
+# Audience copy for the themes the initiative is most likely to target. Themes
+# without an entry fall back to generic copy built by ``_workstream``.
+WORKSTREAMS: dict[str, Workstream] = {
+    "API Performance": Workstream(
+        heading="API Performance & Reliability",
+        engineering=(
+            "Connection pool memory leak fix (P0)",
+            "Batch endpoint horizontal scaling",
+            "GraphQL N+1 resolution with DataLoader",
+            "Rate limit tier system implementation",
+            "Webhook exponential backoff",
+        ),
+        customer=(
+            "Faster response times, higher rate limits for enterprise customers, "
+            "and improved webhook delivery"
+        ),
+        short="API performance",
+    ),
+    "Security & Compliance": Workstream(
+        heading="Security & Compliance",
+        engineering=(
+            "Audit logging service (immutable event store)",
+            "RBAC engine with role inheritance",
+            "Multi-tenant isolation verification",
+            "GDPR deletion automation (<48h)",
+            "IP allowlisting for API access",
+        ),
+        customer=(
+            "Enhanced audit trails, role-based access control, and faster GDPR "
+            "compliance workflows"
+        ),
+        short="security compliance",
+    ),
+    "Authentication": Workstream(
+        heading="Authentication Hardening",
+        engineering=(
+            "SAML SSO flow reliability (target 99.5%)",
+            "SCIM sync latency reduction (<15 min)",
+            "2FA for service accounts",
+            "Single sign-out propagation",
+        ),
+        customer=(
+            "More reliable SSO, faster user provisioning, and expanded multi-factor "
+            "authentication options"
+        ),
+        short="authentication",
+    ),
+    "Data Management": Workstream(
+        heading="Data Import, Export & Sync",
+        engineering=(
+            "Streaming CSV/Excel import without row limits",
+            "Resumable export jobs for large datasets",
+            "Sync conflict detection and resolution",
+            "Per-row validation errors on import",
+        ),
+        customer=(
+            "More reliable imports and exports of large datasets, and dependable "
+            "data sync"
+        ),
+        short="data management",
+    ),
+}
+
+
+def _workstream(theme: ThemeAnalysis) -> Workstream:
+    """Return the audience copy for ``theme``, falling back to generic text."""
+    known = WORKSTREAMS.get(theme.name)
+    if known:
+        return known
+    return Workstream(
+        heading=theme.name,
+        engineering=(
+            f"Triage the {theme.ticket_count} reported {theme.name} issues by ARR impact",
+            "Fix the highest-impact issues and add regression tests",
+        ),
+        customer=f"Fixes for the {theme.name.lower()} issues you have reported",
+        short=theme.name.lower(),
+    )
+
+
+def _join(items: list[str]) -> str:
+    """Join items as an English list: 'a', 'a and b', 'a, b, and c'."""
+    if len(items) <= 2:
+        return " and ".join(items)
+    return f"{', '.join(items[:-1])}, and {items[-1]}"
+
+
+def _top_workstreams(agent1: Agent1Output, count: int = 3) -> list[Workstream]:
+    """Workstreams for the ``count`` highest-priority themes, in priority order."""
+    by_name = {t.name: t for t in agent1.themes}
+    return [_workstream(by_name[name]) for name in agent1.priority_ranking[:count]]
 
 
 class StakeholderTranslatorAgent(BaseAgent):
@@ -57,6 +162,11 @@ class StakeholderTranslatorAgent(BaseAgent):
     ) -> StakeholderCommunication:
         """Generate the engineering team communication."""
         top_themes = agent1.priority_ranking[:3]
+        workstreams = _top_workstreams(agent1)
+        scope = "".join(
+            f"**{i}. {ws.heading}**\n" + "".join(f"- {item}\n" for item in ws.engineering) + "\n"
+            for i, ws in enumerate(workstreams, 1)
+        )
         return StakeholderCommunication(
             audience="engineering",
             subject=f"[Action Required] Platform Hardening Sprint — {', '.join(top_themes)}",
@@ -68,24 +178,8 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"identified {len(agent1.themes)} recurring themes. The data shows strong "
                 f"correlations between these issues and declining product health metrics.\n\n"
                 f"### Scope\n"
-                f"This is a 12-week initiative targeting three workstreams:\n\n"
-                f"**1. API Performance & Reliability**\n"
-                f"- Connection pool memory leak fix (P0)\n"
-                f"- Batch endpoint horizontal scaling\n"
-                f"- GraphQL N+1 resolution with DataLoader\n"
-                f"- Rate limit tier system implementation\n"
-                f"- Webhook exponential backoff\n\n"
-                f"**2. Security & Compliance**\n"
-                f"- Audit logging service (immutable event store)\n"
-                f"- RBAC engine with role inheritance\n"
-                f"- Multi-tenant isolation verification\n"
-                f"- GDPR deletion automation (<48h)\n"
-                f"- IP allowlisting for API access\n\n"
-                f"**3. Authentication Hardening**\n"
-                f"- SAML SSO flow reliability (target 99.5%)\n"
-                f"- SCIM sync latency reduction (<15 min)\n"
-                f"- 2FA for service accounts\n"
-                f"- Single sign-out propagation\n\n"
+                f"This is a 12-week initiative targeting {len(workstreams)} workstreams:\n\n"
+                f"{scope}"
                 f"### Technical Requirements\n"
                 f"See the full PRD for {len(agent5.technical_requirements)} detailed requirements "
                 f"with priority classifications (P0/P1/P2).\n\n"
@@ -161,6 +255,7 @@ class StakeholderTranslatorAgent(BaseAgent):
         self, agent1: Agent1Output, agent3: Agent3Output
     ) -> StakeholderCommunication:
         """Generate the board-level communication."""
+        workstreams = _top_workstreams(agent1)
         return StakeholderCommunication(
             audience="board",
             subject="Board Update: Product Health & Strategic Response",
@@ -180,8 +275,8 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"- **Customer Satisfaction (CSAT):** Declined from 78 to 65\n\n"
                 f"### Response Plan\n"
                 f"Management has developed a 12-week platform improvement initiative "
-                f"that addresses the three highest-impact areas: API reliability, "
-                f"security compliance, and authentication. The initiative requires a "
+                f"that addresses the {len(workstreams)} highest-impact areas: "
+                f"{_join([ws.short for ws in workstreams])}. The initiative requires a "
                 f"$550K investment and is projected to protect $5-8M in annual revenue.\n\n"
                 f"### Governance\n"
                 f"- Bi-weekly progress reports to the executive team\n"
@@ -211,6 +306,10 @@ class StakeholderTranslatorAgent(BaseAgent):
         self, agent1: Agent1Output
     ) -> StakeholderCommunication:
         """Generate the customer-facing communication."""
+        workstreams = _top_workstreams(agent1)
+        plan = "".join(
+            f"{i}. **{ws.heading}** — {ws.customer}\n" for i, ws in enumerate(workstreams, 1)
+        )
         return StakeholderCommunication(
             audience="customer",
             subject="Our Commitment to Platform Reliability & Your Success",
@@ -221,17 +320,12 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"recently and share what we're doing about it.\n\n"
                 f"### We Hear You\n"
                 f"Over the past several months, we've received and carefully reviewed your "
-                f"feedback about API performance, security features, and authentication "
-                f"reliability. We take every piece of feedback seriously, and we want you "
+                f"feedback about {_join([ws.short for ws in workstreams])}. "
+                f"We take every piece of feedback seriously, and we want you "
                 f"to know that your concerns are driving our top priorities.\n\n"
                 f"### What We're Doing\n"
                 f"We are launching a dedicated platform improvement initiative focused on:\n\n"
-                f"1. **API Performance & Reliability** — Faster response times, higher "
-                f"rate limits for enterprise customers, and improved webhook delivery\n"
-                f"2. **Security & Compliance** — Enhanced audit trails, role-based access "
-                f"control, and faster GDPR compliance workflows\n"
-                f"3. **Authentication** — More reliable SSO, faster user provisioning, "
-                f"and expanded multi-factor authentication options\n\n"
+                f"{plan}\n"
                 f"### Timeline\n"
                 f"You'll start seeing improvements rolling out within the next 6-8 weeks, "
                 f"with the full initiative completing within the quarter.\n\n"
@@ -260,6 +354,7 @@ class StakeholderTranslatorAgent(BaseAgent):
         self, agent1: Agent1Output, agent4: Agent4Output
     ) -> StakeholderCommunication:
         """Generate the sales enablement communication."""
+        workstreams = _top_workstreams(agent1)
         return StakeholderCommunication(
             audience="sales",
             subject="Sales Enablement: Platform Hardening Initiative — Key Talking Points",
@@ -272,7 +367,7 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"### Key Talking Points\n\n"
                 f"**For prospects asking about reliability:**\n"
                 f"> \"We're investing heavily in platform reliability with a dedicated team "
-                f"of 6 engineers focused on API performance, security, and authentication. "
+                f"of 6 engineers focused on {_join([ws.short for ws in workstreams])}. "
                 f"This $550K initiative demonstrates our commitment to enterprise-grade "
                 f"reliability.\"\n\n"
                 f"**For existing customers raising concerns:**\n"
