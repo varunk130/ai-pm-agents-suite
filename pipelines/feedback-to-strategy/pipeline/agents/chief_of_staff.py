@@ -53,6 +53,9 @@ class ChiefOfStaffAgent(BaseAgent):
 
         top_themes = agent1.priority_ranking[:3]
         opp_score = agent3.opportunity_score
+        top_arr = sum(t.total_arr_impact for t in agent1.themes if t.name in top_themes)
+        by_arr = sorted(agent1.themes, key=lambda t: t.total_arr_impact, reverse=True)
+        arr_leaders = [t.name for t in by_arr[:2]]
 
         # ---- Strategic Options ----
         options: list[StrategicOption] = [
@@ -66,7 +69,8 @@ class ChiefOfStaffAgent(BaseAgent):
                 pros=[
                     "Addresses root causes comprehensively",
                     "Shows commitment to enterprise customers",
-                    f"Targets ${agent1.total_arr_at_risk:,} ARR at risk directly",
+                    f"Targets ${top_arr:,} of the ${agent1.total_arr_at_risk:,} ARR at risk "
+                    f"directly",
                     "Improves multiple health metrics in parallel",
                     "Strong signal to market and analysts",
                 ],
@@ -88,8 +92,8 @@ class ChiefOfStaffAgent(BaseAgent):
             StrategicOption(
                 name="Option B: Targeted API & Security Sprint",
                 description=(
-                    f"Focus exclusively on the highest-urgency theme ('{top_themes[0]}') and "
-                    f"Security & Compliance as the two themes with the greatest ARR impact. "
+                    f"Focus exclusively on the themes with the greatest "
+                    f"ARR impact ({' and '.join(arr_leaders)}). "
                     f"Defer other themes to subsequent quarters."
                 ),
                 pros=[

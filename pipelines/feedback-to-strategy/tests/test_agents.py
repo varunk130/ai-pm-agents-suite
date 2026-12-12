@@ -147,6 +147,18 @@ class TestChiefOfStaffAgent:
         agent = ChiefOfStaffAgent()
         assert agent.agent_number == 4
 
+    def test_option_b_names_two_distinct_themes(self, agent1_output, agent4_output):
+        by_arr = sorted(agent1_output.themes, key=lambda t: t.total_arr_impact, reverse=True)
+        first, second = by_arr[0].name, by_arr[1].name
+        description = agent4_output.options[1].description
+        assert f"({first} and {second})" in description
+        assert description.count(first) == 1
+
+    def test_option_a_arr_claim_matches_top_themes(self, agent1_output, agent4_output):
+        top = agent1_output.priority_ranking[:3]
+        top_arr = sum(t.total_arr_impact for t in agent1_output.themes if t.name in top)
+        assert any(f"${top_arr:,} of the" in pro for pro in agent4_output.options[0].pros)
+
 
 class TestPRDArchitectAgent:
     def test_produces_valid_output(
