@@ -113,6 +113,15 @@ class TestMetricsNarratorAgent:
     def test_opportunity_score_in_range(self, agent3_output):
         assert 0 <= agent3_output.opportunity_score <= 100
 
+    def test_executive_summary_counts_critical_findings(self, agent3_output):
+        findings = agent3_output.key_findings
+        critical = sum(1 for f in findings if f.severity == "critical")
+        assert critical < len(findings)  # the bundled data mixes severities
+        assert (
+            f"{len(findings)} key findings identified ({critical} critical)"
+            in agent3_output.executive_summary
+        )
+
     def test_executive_summary_not_empty(self, agent3_output):
         assert len(agent3_output.executive_summary) > 20
 

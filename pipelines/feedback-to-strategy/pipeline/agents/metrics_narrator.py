@@ -269,10 +269,13 @@ class MetricsNarratorAgent(BaseAgent):
             f"Total ARR at risk: ${agent1.total_arr_at_risk:,}.\n"
         )
 
+        critical_count = sum(1 for f in findings if f.severity == "critical")
+
         return Agent3Output(
             executive_summary=(
-                f"Product health is declining across all key metrics. {len(findings)} critical "
-                f"findings identified with an opportunity score of {opp_score}/100. "
+                f"Product health is declining across all key metrics. {len(findings)} key "
+                f"findings identified ({critical_count} critical) with an opportunity score "
+                f"of {opp_score}/100. "
                 f"Immediate action on the top {min(3, len(agent1.priority_ranking))} themes "
                 f"could reverse the trajectory within one quarter."
             ),
