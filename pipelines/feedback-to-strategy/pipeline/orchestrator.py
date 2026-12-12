@@ -223,7 +223,12 @@ class PipelineOrchestrator:
                     context[key] = output
                     self._results[key] = output
 
-                    progress.update(task_id, completed=True)
+                    progress.update(
+                        task_id,
+                        description=f"[green]✓[/green] Agent {agent.agent_number}: {agent.name}",
+                        total=1,
+                        completed=1,
+                    )
                     if verbose:
                         self._print_agent_result(agent, output, duration_ms)
 
@@ -234,6 +239,12 @@ class PipelineOrchestrator:
                     error_msg = f"Agent {agent.agent_number} ({agent.name}) failed{suffix}: {exc}"
                     self._errors.append(error_msg)
                     logger.error("agent_failed", agent=agent.name, error=str(exc))
+                    progress.update(
+                        task_id,
+                        description=f"[red]✗ Agent {agent.agent_number}: {agent.name}[/red]",
+                        total=1,
+                        completed=1,
+                    )
 
                     if verbose:
                         self.console.print(

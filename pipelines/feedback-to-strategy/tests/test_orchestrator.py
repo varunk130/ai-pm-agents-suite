@@ -6,10 +6,12 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
+import io
 import random
 import time
 
 import pytest
+from rich.console import Console
 
 from pipeline.agents.base import TransientAgentError
 from pipeline.config import PipelineConfig
@@ -310,3 +312,27 @@ class TestOrchestratorAsync:
         result = await PipelineOrchestrator().run_async(verbose=False)
         assert result.status == "success"
         assert len(result.agent_outputs) == 6
+
+
+def _captured_orchestrator(**config):
+    orch = PipelineOrchestrator(PipelineConfig(**config))
+    orch.console = Console(file=io.StringIO(), width=200, color_system=None)
+    return orch
+
+
+class TestVerboseOutput:
+    def test_progress_rows_finish_with_a_check_mark(self):
+        orch = _captured_orchestrator()
+        orch.run(verbose=True)
+        out = orch.console.file.getvalue()
+        for agent in orch.agents:
+            assert f"✓ Agent {agent.agent_number}: {agent.name}" in out
+        assert "Running Agent" not in out
+
+    def test_failed_agent_row_is_marked_failed(self):
+        orch = _captured_orchestrator(max_retries=0)
+        orch._agents = [_FailingAgent()]
+        orch.run(verbose=True)
+        out = orch.console.file.getvalue()
+        assert "✗ Agent 1: Failing" in out
+        assert "Running Agent" not in out
