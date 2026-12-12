@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pipeline.agents.base import BaseAgent
+from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.models import (
     Agent1Output,
     Agent3Output,
@@ -205,9 +206,14 @@ class StakeholderTranslatorAgent(BaseAgent):
         )
 
     def _executive_communication(
-        self, agent1: Agent1Output, agent3: Agent3Output, agent4: Agent4Output
+        self,
+        agent1: Agent1Output,
+        agent3: Agent3Output,
+        agent4: Agent4Output,
+        trends: dict[str, Any],
     ) -> StakeholderCommunication:
         """Generate the executive leadership communication."""
+        nps, churn, tickets = trends["nps"], trends["churn_rate"], trends["support_tickets"]
         return StakeholderCommunication(
             audience="executive",
             subject="Strategic Recommendation: Platform Hardening Initiative",
@@ -218,9 +224,12 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"Analysis of {agent1.total_tickets_analyzed} customer feedback tickets and "
                 f"six months of product metrics reveals an urgent need for intervention.\n\n"
                 f"### Key Metrics\n"
-                f"- **NPS:** Declined from 42 to 28 (−33%)\n"
-                f"- **Monthly Churn:** Increased from 2.1% to 3.8% (+81%)\n"
-                f"- **Support Tickets:** Up 62% (340 → 550/month)\n"
+                f"- **NPS:** Declined from {nps['start']} to {nps['end']} "
+                f"(−{abs(nps['change']):.0f}%)\n"
+                f"- **Monthly Churn:** Increased from {churn['start']}% to {churn['end']}% "
+                f"(+{churn['change']:.0f}%)\n"
+                f"- **Support Tickets:** Up {tickets['change']:.0f}% "
+                f"({tickets['start']} → {tickets['end']}/month)\n"
                 f"- **ARR at Risk:** ${agent1.total_arr_at_risk:,}\n\n"
                 f"### Opportunity Score: {agent3.opportunity_score}/100\n\n"
                 f"### Recommendation\n"
@@ -228,7 +237,7 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"targeting the top three customer pain points. This requires 6 engineers "
                 f"and an estimated budget of $550K.\n\n"
                 f"### Expected Outcomes\n"
-                f"- Churn reduction: 3.8% → ≤2.5%\n"
+                f"- Churn reduction: {churn['end']}% → ≤2.5%\n"
                 f"- NPS recovery: +8-12 points within two quarters\n"
                 f"- Revenue protection: $5-8M annually\n"
                 f"- Support volume reduction: 25%\n\n"
@@ -252,9 +261,10 @@ class StakeholderTranslatorAgent(BaseAgent):
         )
 
     def _board_communication(
-        self, agent1: Agent1Output, agent3: Agent3Output
+        self, agent1: Agent1Output, agent3: Agent3Output, trends: dict[str, Any]
     ) -> StakeholderCommunication:
         """Generate the board-level communication."""
+        nps, churn, csat = trends["nps"], trends["churn_rate"], trends["csat"]
         workstreams = _top_workstreams(agent1)
         return StakeholderCommunication(
             audience="board",
@@ -270,9 +280,11 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"### Impact Assessment\n"
                 f"- **Revenue at Risk:** ${agent1.total_arr_at_risk:,} across "
                 f"{agent1.total_tickets_analyzed} customer-reported issues\n"
-                f"- **Net Promoter Score:** Declined from 42 to 28\n"
-                f"- **Monthly Churn Rate:** Increased from 2.1% to 3.8%\n"
-                f"- **Customer Satisfaction (CSAT):** Declined from 78 to 65\n\n"
+                f"- **Net Promoter Score:** Declined from {nps['start']} to {nps['end']}\n"
+                f"- **Monthly Churn Rate:** Increased from {churn['start']}% to "
+                f"{churn['end']}%\n"
+                f"- **Customer Satisfaction (CSAT):** Declined from {csat['start']} to "
+                f"{csat['end']}\n\n"
                 f"### Response Plan\n"
                 f"Management has developed a 12-week platform improvement initiative "
                 f"that addresses the {len(workstreams)} highest-impact areas: "
@@ -291,7 +303,10 @@ class StakeholderTranslatorAgent(BaseAgent):
             ),
             key_points=[
                 f"Revenue at risk: ${agent1.total_arr_at_risk:,}",
-                "NPS declined 33%, churn nearly doubled in 6 months",
+                (
+                    f"NPS declined {abs(nps['change']):.0f}%, churn rose from "
+                    f"{churn['start']}% to {churn['end']}% in {trends['months_analyzed']} months"
+                ),
                 "12-week response plan developed — $550K investment",
                 "Projected ROI: $5-8M annual revenue protection",
                 "Monthly board updates with defined success criteria",
@@ -418,11 +433,12 @@ class StakeholderTranslatorAgent(BaseAgent):
         agent3: Agent3Output = context["agent_3"]
         agent4: Agent4Output = context["agent_4"]
         agent5: Agent5Output = context["agent_5"]
+        trends = compute_trend_analysis()
 
         comms: dict[str, StakeholderCommunication] = {
             "engineering": self._engineering_communication(agent1, agent4, agent5),
-            "executive": self._executive_communication(agent1, agent3, agent4),
-            "board": self._board_communication(agent1, agent3),
+            "executive": self._executive_communication(agent1, agent3, agent4, trends),
+            "board": self._board_communication(agent1, agent3, trends),
             "customer": self._customer_communication(agent1),
             "sales": self._sales_communication(agent1, agent4),
         }

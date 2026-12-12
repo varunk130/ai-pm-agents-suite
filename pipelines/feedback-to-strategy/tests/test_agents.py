@@ -297,6 +297,30 @@ class TestStakeholderTranslatorAgent:
         assert ws.short == "widget sync"
         assert any(str(theme.ticket_count) in item for item in ws.engineering)
 
+    def test_metrics_come_from_trend_data(self, monkeypatch, agent1_output, agent3_output,
+                                          agent4_output, agent5_output):
+        import pipeline.agents.stakeholder_translator as translator
+
+        trends = compute_trend_analysis()
+        trends["nps"] = {**trends["nps"], "start": 50, "end": 40, "change": -20.0}
+        trends["churn_rate"] = {**trends["churn_rate"], "start": 1.5, "end": 3.0, "change": 100.0}
+        trends["csat"] = {**trends["csat"], "start": 90, "end": 70}
+        monkeypatch.setattr(translator, "compute_trend_analysis", lambda: trends)
+        output = StakeholderTranslatorAgent().run({
+            "agent_1": agent1_output,
+            "agent_2": None,
+            "agent_3": agent3_output,
+            "agent_4": agent4_output,
+            "agent_5": agent5_output,
+        })
+        executive = output.communications["executive"].content
+        board = output.communications["board"]
+        assert "Declined from 50 to 40 (−20%)" in executive
+        assert "Increased from 1.5% to 3.0% (+100%)" in executive
+        assert "Churn reduction: 3.0% → ≤2.5%" in executive
+        assert "Declined from 90 to 70" in board.content
+        assert "NPS declined 20%, churn rose from 1.5% to 3.0% in 6 months" in board.key_points
+
     def test_executive_call_to_action_states_deadline_once(self, agent4_output, agent6_output):
         cta = agent6_output.communications["executive"].call_to_action
         assert cta.endswith(f"within {agent4_output.decision_deadline}.")
