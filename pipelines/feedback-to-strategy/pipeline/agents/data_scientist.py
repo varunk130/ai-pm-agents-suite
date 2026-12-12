@@ -70,6 +70,17 @@ THEME_MONTHLY_WEIGHTS: dict[str, list[float]] = {
 # Metrics we correlate against theme volume
 METRIC_KEYS = ["nps", "churn_rate", "support_tickets", "csat", "mrr", "active_users"]
 
+# Readable names for the metrics in generated insight text. Each is a singular
+# noun phrase so it agrees with "tends to".
+METRIC_LABELS: dict[str, str] = {
+    "nps": "NPS",
+    "churn_rate": "churn rate",
+    "support_tickets": "total support volume",
+    "csat": "CSAT",
+    "mrr": "MRR",
+    "active_users": "the active-user count",
+}
+
 
 class DataScientistAgent(BaseAgent):
     """Agent 2 — performs statistical analysis on themes × metrics."""
@@ -108,12 +119,13 @@ class DataScientistAgent(BaseAgent):
                 r = _pearson_r(theme_series, metric_series)
                 ci = _confidence_interval(r, n)
 
+                label = METRIC_LABELS[mk]
                 direction = "positive" if r > 0 else "negative"
                 strength = "strong" if abs(r) > 0.7 else "moderate" if abs(r) > 0.4 else "weak"
                 insight = (
                     f"{strength.capitalize()} {direction} correlation (r={r}) between "
-                    f"'{theme.name}' ticket volume and {mk}. "
-                    f"As {theme.name} tickets increase, {mk} tends to "
+                    f"'{theme.name}' ticket volume and {label}. "
+                    f"As {theme.name} tickets increase, {label} tends to "
                     f"{'increase' if r > 0 else 'decrease'}."
                 )
 

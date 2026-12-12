@@ -11,7 +11,7 @@ import pytest
 
 from pipeline.agents.base import UpstreamMissingError
 from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
-from pipeline.agents.data_scientist import DataScientistAgent
+from pipeline.agents.data_scientist import METRIC_LABELS, DataScientistAgent
 from pipeline.agents.metrics_narrator import MetricsNarratorAgent
 from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
 from pipeline.agents.prd_architect import PRDArchitectAgent
@@ -78,6 +78,11 @@ class TestDataScientistAgent:
     def test_correlations_in_range(self, agent2_output):
         for c in agent2_output.correlations:
             assert -1.0 <= c.correlation_strength <= 1.0
+
+    def test_insights_use_readable_metric_names(self, agent2_output):
+        for c in agent2_output.correlations:
+            assert METRIC_LABELS[c.metric] in c.insight
+            assert c.metric not in c.insight
 
     def test_has_cohort_analysis(self, agent2_output):
         assert len(agent2_output.cohort_analysis) > 0
