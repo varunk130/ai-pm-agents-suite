@@ -42,6 +42,16 @@ class StakeholderTranslatorAgent(BaseAgent):
     def color(self) -> str:
         return "#ef4444"
 
+    def format_output(self, output: Any) -> str:
+        """Summarise the drafted communications; Agent6Output has no ``summary`` field."""
+        if isinstance(output, Agent6Output):
+            audiences = ", ".join(output.communications)
+            return (
+                f"[{self.name}] Drafted {len(output.communications)} communications "
+                f"({audiences})."
+            )
+        return super().format_output(output)
+
     def _engineering_communication(
         self, agent1: Agent1Output, agent4: Agent4Output, agent5: Agent5Output
     ) -> StakeholderCommunication:

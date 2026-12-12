@@ -263,3 +263,37 @@ class TestContextAccumulation:
         a6 = StakeholderTranslatorAgent()
         context["agent_6"] = a6.run(context)
         assert isinstance(context["agent_6"], Agent6Output)
+
+
+class TestFormatOutput:
+    """Every agent's console summary must say something beyond its own name."""
+
+    @pytest.mark.parametrize("number", [1, 2, 3, 4, 5, 6])
+    def test_summary_has_content(
+        self,
+        number,
+        agent1_output,
+        agent2_output,
+        agent3_output,
+        agent4_output,
+        agent5_output,
+        agent6_output,
+    ):
+        agents = {
+            1: (FeedbackPipelineAgent(), agent1_output),
+            2: (DataScientistAgent(), agent2_output),
+            3: (MetricsNarratorAgent(), agent3_output),
+            4: (ChiefOfStaffAgent(), agent4_output),
+            5: (PRDArchitectAgent(), agent5_output),
+            6: (StakeholderTranslatorAgent(), agent6_output),
+        }
+        agent, output = agents[number]
+        summary = agent.format_output(output)
+        prefix = f"[{agent.name}]"
+        assert summary.startswith(prefix)
+        assert len(summary[len(prefix):].strip()) >= 20
+
+    def test_stakeholder_summary_names_audiences(self, agent6_output):
+        summary = StakeholderTranslatorAgent().format_output(agent6_output)
+        for audience in agent6_output.communications:
+            assert audience in summary

@@ -41,6 +41,12 @@ class ChiefOfStaffAgent(BaseAgent):
     def color(self) -> str:
         return "#f59e0b"
 
+    def format_output(self, output: Any) -> str:
+        """Summarise the recommendation; Agent4Output has no ``summary`` field."""
+        if isinstance(output, Agent4Output):
+            return f"[{self.name}] {output.strategic_recommendation}"
+        return super().format_output(output)
+
     def process(self, context: dict[str, Any]) -> Agent4Output:
         agent1: Agent1Output = context["agent_1"]
         agent3: Agent3Output = context["agent_3"]

@@ -42,6 +42,16 @@ class PRDArchitectAgent(BaseAgent):
     def color(self) -> str:
         return "#10b981"
 
+    def format_output(self, output: Any) -> str:
+        """Summarise the PRD; Agent5Output has no ``summary`` field."""
+        if isinstance(output, Agent5Output):
+            return (
+                f"[{self.name}] {output.title}: {len(output.user_stories)} user stories, "
+                f"{len(output.technical_requirements)} technical requirements, "
+                f"{len(output.success_metrics)} success metrics."
+            )
+        return super().format_output(output)
+
     def process(self, context: dict[str, Any]) -> Agent5Output:
         agent1: Agent1Output = context["agent_1"]
         agent3: Agent3Output = context["agent_3"]
