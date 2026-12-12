@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from pipeline.agents.base import BaseAgent
+from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.models import (
     Agent1Output,
     Agent3Output,
@@ -21,6 +22,13 @@ from pipeline.models import (
     TechnicalRequirement,
     UserStory,
 )
+
+
+def _join_names(names: list[str]) -> str:
+    """Join names as an English list: 'A', 'A and B', 'A, B, and C'."""
+    if len(names) <= 2:
+        return " and ".join(names)
+    return f"{', '.join(names[:-1])}, and {names[-1]}"
 
 
 class PRDArchitectAgent(BaseAgent):
@@ -62,14 +70,20 @@ class PRDArchitectAgent(BaseAgent):
 
         title = f"Platform Hardening Initiative — {', '.join(top_themes)}"
 
+        trends = compute_trend_analysis()
+        nps, churn, tickets = trends["nps"], trends["churn_rate"], trends["support_tickets"]
+        nps_drop = nps["start"] - nps["end"]
+        top_arr = sum(t.total_arr_impact for t in agent1.themes if t.name in top_themes)
         problem_statement = (
-            f"Over the past six months, key product health metrics have declined across "
-            f"the board. NPS dropped by {abs(agent3.opportunity_score):.0f}%-equivalent "
-            f"opportunity points, monthly churn nearly doubled, and support ticket volume "
-            f"increased by over 60%. Analysis of {agent1.total_tickets_analyzed} customer "
-            f"feedback tickets reveals {len(agent1.themes)} distinct pain-point themes, with "
-            f"{', '.join(top_themes)} driving the largest ARR risk "
-            f"(${agent1.total_arr_at_risk:,} total). Without intervention, the business "
+            f"Over the past {trends['months_analyzed']} months, key product health metrics "
+            f"have declined across the board. NPS dropped {nps_drop:g} "
+            f"{'point' if nps_drop == 1 else 'points'} (from {nps['start']} to {nps['end']}), "
+            f"monthly churn rose from {churn['start']}% to {churn['end']}%, and support "
+            f"ticket volume increased by {tickets['change']:.0f}%. Analysis of "
+            f"{agent1.total_tickets_analyzed} customer feedback tickets reveals "
+            f"{len(agent1.themes)} distinct pain-point themes; the {len(top_themes)} most "
+            f"urgent themes ({_join_names(top_themes)}) account for ${top_arr:,} of the "
+            f"${agent1.total_arr_at_risk:,} ARR at risk. Without intervention, the business "
             f"risks losing multiple enterprise accounts and failing to meet annual targets."
         )
 

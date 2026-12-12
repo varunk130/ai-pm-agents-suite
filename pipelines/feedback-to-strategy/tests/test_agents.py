@@ -16,6 +16,7 @@ from pipeline.agents.metrics_narrator import MetricsNarratorAgent
 from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
 from pipeline.agents.prd_architect import PRDArchitectAgent
 from pipeline.agents.stakeholder_translator import StakeholderTranslatorAgent
+from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.models import (
     Agent1Output,
     Agent2Output,
@@ -175,6 +176,20 @@ class TestPRDArchitectAgent:
     def test_agent_identity(self):
         agent = PRDArchitectAgent()
         assert agent.agent_number == 5
+
+    def test_problem_statement_uses_nps_points(self, agent5_output):
+        trends = compute_trend_analysis()
+        start, end = trends["nps"]["start"], trends["nps"]["end"]
+        statement = agent5_output.problem_statement
+        assert "opportunity points" not in statement
+        assert f"NPS dropped {start - end} points (from {start} to {end})" in statement
+
+    def test_problem_statement_reconciles_top_theme_arr(self, agent1_output, agent5_output):
+        top = agent1_output.priority_ranking[:3]
+        top_arr = sum(t.total_arr_impact for t in agent1_output.themes if t.name in top)
+        statement = agent5_output.problem_statement
+        assert f"${top_arr:,} of the ${agent1_output.total_arr_at_risk:,} ARR at risk" in statement
+        assert f"{top[1]}, and {top[2]}" in statement
 
 
 class TestStakeholderTranslatorAgent:
