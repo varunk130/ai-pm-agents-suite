@@ -119,13 +119,19 @@ class MetricsNarratorAgent(BaseAgent):
         # Finding 3: ARR concentration risk
         top_theme = agent1.themes[0] if agent1.themes else None
         if top_theme:
+            share = (
+                top_theme.total_arr_impact / agent1.total_arr_at_risk * 100
+                if agent1.total_arr_at_risk
+                else 0.0
+            )
             findings.append(
                 KeyFinding(
                     title="ARR Concentration in Top Theme",
                     evidence=(
                         f"'{top_theme.name}' accounts for ${top_theme.total_arr_impact:,} ARR "
                         f"at risk across {top_theme.ticket_count} tickets. "
-                        f"This represents a significant portion of total at-risk revenue."
+                        f"This represents {share:.1f}% of the "
+                        f"${agent1.total_arr_at_risk:,} total ARR at risk."
                     ),
                     implication=(
                         "Losing even one major customer in this theme could impact quarterly "

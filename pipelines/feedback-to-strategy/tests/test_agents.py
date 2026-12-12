@@ -128,6 +128,14 @@ class TestMetricsNarratorAgent:
         assert f"a {change}% decline" in mrr.evidence
         assert "a -" not in mrr.evidence
 
+    def test_arr_concentration_gives_share_of_total(self, agent1_output, agent3_output):
+        finding = next(
+            f for f in agent3_output.key_findings if f.title == "ARR Concentration in Top Theme"
+        )
+        top = agent1_output.themes[0]
+        share = top.total_arr_impact / agent1_output.total_arr_at_risk * 100
+        assert f"{share:.1f}% of the ${agent1_output.total_arr_at_risk:,}" in finding.evidence
+
     def test_executive_summary_not_empty(self, agent3_output):
         assert len(agent3_output.executive_summary) > 20
 
