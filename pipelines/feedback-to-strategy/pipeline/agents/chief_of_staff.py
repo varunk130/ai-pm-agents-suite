@@ -68,8 +68,7 @@ class ChiefOfStaffAgent(BaseAgent):
                 pros=[
                     "Addresses root causes comprehensively",
                     "Shows commitment to enterprise customers",
-                    f"Targets ${top_arr:,} of the ${agent1.total_arr_at_risk:,} ARR at risk "
-                    f"directly",
+                    f"Targets ${top_arr:,} of the ${agent1.total_arr_at_risk:,} ARR at risk directly",
                     "Improves multiple health metrics in parallel",
                     "Strong signal to market and analysts",
                 ],
