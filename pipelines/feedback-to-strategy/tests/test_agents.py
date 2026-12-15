@@ -7,6 +7,8 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 
 from __future__ import annotations
 
+import itertools
+
 import pytest
 
 from pipeline.agents.base import SUMMARY_MAX_CHARS, UpstreamMissingError
@@ -97,7 +99,7 @@ class TestDataScientistAgent:
     def test_funnel_narrows_and_drop_off_matches_values(self, agent2_output):
         stages = agent2_output.funnel_analysis
         assert stages[0].drop_off_pct == 0
-        for prev, cur in zip(stages, stages[1:]):
+        for prev, cur in itertools.pairwise(stages):
             assert cur.value <= prev.value, cur.stage_name
             expected = round((1 - cur.value / prev.value) * 100, 1)
             assert cur.drop_off_pct == expected, cur.stage_name
