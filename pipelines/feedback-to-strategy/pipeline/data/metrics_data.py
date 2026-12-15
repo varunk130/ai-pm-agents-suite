@@ -150,7 +150,9 @@ def compute_trend_analysis() -> dict[str, Any]:
             "start": first["support_tickets"],
             "end": last["support_tickets"],
             "change": pct_change(first["support_tickets"], last["support_tickets"]),
-            "direction": "worsening" if last["support_tickets"] > first["support_tickets"] else "improving",
+            "direction": "worsening"
+            if last["support_tickets"] > first["support_tickets"]
+            else "improving",
             "average": avg(ticket_values),
         },
         "feature_adoption": {
