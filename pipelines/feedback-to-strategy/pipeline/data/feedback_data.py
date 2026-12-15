@@ -589,9 +589,9 @@ def get_feedback_summary() -> dict[str, Any]:
         total_arr += t["arr"]
 
     avg_arr = total_arr // total if total else 0
-    weighted_severity = sum(
-        SEVERITY_WEIGHTS.get(t["severity"], 1) for t in SYNTHETIC_TICKETS
-    ) / total
+    weighted_severity = (
+        sum(SEVERITY_WEIGHTS.get(t["severity"], 1) for t in SYNTHETIC_TICKETS) / total
+    )
 
     return {
         "total_tickets": total,
