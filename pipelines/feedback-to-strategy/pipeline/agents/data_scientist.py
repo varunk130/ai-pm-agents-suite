@@ -10,7 +10,7 @@ All data is 100% synthetic. Built by Varun Kulkarni.
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Any, Literal
 
 from pipeline.agents.base import BaseAgent
 from pipeline.data.metrics_data import MONTHLY_METRICS, compute_trend_analysis
@@ -160,7 +160,7 @@ class DataScientistAgent(BaseAgent):
                 cat = t["category"]
                 theme_counts[cat] = theme_counts.get(cat, 0) + 1
             dominant = max(theme_counts, key=lambda k: theme_counts[k])
-            churn_risk = (
+            churn_risk: Literal["low", "medium", "high", "critical"] = (
                 "critical"
                 if avg_arr > 2_000_000
                 else "high"
