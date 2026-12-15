@@ -12,7 +12,7 @@ Built by Varun Kulkarni.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings
@@ -40,7 +40,7 @@ class AgentConfig(BaseModel):
 
 
 # The six agents that form the sequential pipeline — mirrors the JS frontend definitions.
-DEFAULT_AGENTS: list[dict] = [
+DEFAULT_AGENTS: list[dict[str, Any]] = [
     {
         "number": 1,
         "name": "Customer Feedback Pipeline",
