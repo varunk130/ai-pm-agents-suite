@@ -61,7 +61,8 @@ def get_logger(name: str = "pipeline", **initial_context: Any) -> structlog.Boun
         name: Logger name (typically the module or agent name).
         **initial_context: Additional key-value pairs to bind.
     """
-    return structlog.get_logger(name, **initial_context)
+    logger: structlog.BoundLogger = structlog.get_logger(name, **initial_context)
+    return logger
 
 
 class PipelineLogger:
