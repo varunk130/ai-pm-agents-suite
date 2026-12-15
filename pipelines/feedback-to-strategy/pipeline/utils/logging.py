@@ -31,6 +31,7 @@ def configure_logging(
     """
     log_level = getattr(logging, level.upper(), logging.INFO)
 
+    renderer: structlog.typing.Processor
     if format_type == "json":
         renderer = structlog.processors.JSONRenderer()
     else:
