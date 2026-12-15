@@ -71,7 +71,15 @@ def main() -> None:
     metrics_table.add_column("Change %", justify="right")
     metrics_table.add_column("Direction")
 
-    for key in ["nps", "churn_rate", "support_tickets", "feature_adoption", "csat", "mrr", "active_users"]:
+    for key in [
+        "nps",
+        "churn_rate",
+        "support_tickets",
+        "feature_adoption",
+        "csat",
+        "mrr",
+        "active_users",
+    ]:
         t = trends[key]
         direction = t.get("direction", "—")
         color = "red" if direction in ("declining", "worsening") else "green"
