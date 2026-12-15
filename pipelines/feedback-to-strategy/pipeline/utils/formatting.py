@@ -7,7 +7,7 @@ Built by Varun Kulkarni.
 from __future__ import annotations
 
 
-def format_currency(amount: int | float, decimals: int = 0) -> str:
+def format_currency(amount: float, decimals: int = 0) -> str:
     """Format a number as USD currency. E.g. 2500000 → '$2,500,000'."""
     text = f"{abs(amount):,.{decimals}f}" if decimals > 0 else f"{int(abs(amount)):,}"
     sign = "-" if amount < 0 and text.strip("0.,") else ""
