@@ -93,9 +93,15 @@ class TestMonthlyMetric:
     def test_nps_out_of_range(self):
         with pytest.raises(ValidationError):
             MonthlyMetric(
-                month="X", nps=200, churn_rate=1, support_tickets=10,
-                feature_adoption=50, response_time_hours=1, csat=80,
-                mrr=100, active_users=100,
+                month="X",
+                nps=200,
+                churn_rate=1,
+                support_tickets=10,
+                feature_adoption=50,
+                response_time_hours=1,
+                csat=80,
+                mrr=100,
+                active_users=100,
             )
 
 
