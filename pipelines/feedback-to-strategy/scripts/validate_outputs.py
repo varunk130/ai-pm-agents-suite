@@ -63,9 +63,13 @@ def main() -> None:
                 # Verify serialization round-trip
                 if expected_type(**output.model_dump()) != output:
                     raise ValueError("output changed after a serialization round-trip")
-                console.print(f"  [green]✓[/green] Agent {number} ({name}): Valid {expected_type.__name__}")
+                console.print(
+                    f"  [green]✓[/green] Agent {number} ({name}): Valid {expected_type.__name__}"
+                )
             else:
-                console.print(f"  [red]✗[/red] Agent {number} ({name}): Wrong type — got {type(output).__name__}")
+                console.print(
+                    f"  [red]✗[/red] Agent {number} ({name}): Wrong type — got {type(output).__name__}"
+                )
                 all_passed = False
         except Exception as exc:
             console.print(f"  [red]✗[/red] Agent {number} ({name}): ERROR — {exc}")
