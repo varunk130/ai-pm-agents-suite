@@ -48,7 +48,7 @@ def _compute_opportunity_score(
     # Correlation evidence component (0–20)
     corr_component = min(strong_correlations / 10 * 20, 20)
 
-    return round(nps_component + churn_component + arr_component + corr_component, 1)
+    return round(float(nps_component + churn_component + arr_component + corr_component), 1)
 
 
 class MetricsNarratorAgent(BaseAgent):
