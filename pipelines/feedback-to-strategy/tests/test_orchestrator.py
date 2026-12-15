@@ -247,7 +247,7 @@ class TestOrchestratorRetries:
         orch.run(verbose=False)
         caps = [0.5 * 2**n for n in range(5)]
         assert len(sleeps) == 5
-        assert all(0 <= d <= cap for d, cap in zip(sleeps, caps))
+        assert all(0 <= d <= cap for d, cap in zip(sleeps, caps, strict=True))
         assert sleeps != caps
 
     def test_agent_timings_exclude_backoff_sleep(self):
