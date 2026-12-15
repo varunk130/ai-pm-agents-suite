@@ -14,6 +14,8 @@ All notable changes to the AI PM Agents Suite.
 - Removed the duplicated sections from CONTRIBUTING.md and fixed its Python setup steps.
 - Docs now describe the actual file-naming convention (PascalCase components, camelCase hooks and data).
 - The root README opens with verbatim excerpts of pipeline output and a smaller badge row, and documents the retry policy.
+- CI now runs `ruff check` and strict `mypy` on the pipeline package; the package passes both with no suppressions beyond line length and script import order.
+- Cleaned up the lint findings: sorted imports and `__all__`, removed placeholder-free f-strings and an unused upstream lookup, switched to `datetime.UTC`, and marked the scripts executable.
 
 ### Fixed
 
