@@ -18,14 +18,10 @@ from pydantic import BaseModel, Field
 # ---- Patterns ----
 
 EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
-PHONE_PATTERN = re.compile(
-    r"(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)"
-)
+PHONE_PATTERN = re.compile(r"(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)")
 SSN_PATTERN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 CREDIT_CARD_PATTERN = re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b")
-IP_ADDRESS_PATTERN = re.compile(
-    r"\b(?:\d{1,3}\.){3}\d{1,3}\b"
-)
+IP_ADDRESS_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 API_KEY_PATTERN = re.compile(
     r"(?:\bsk-(?:ant-|proj-)[a-zA-Z0-9_-]{20,}|sk-[a-zA-Z0-9]{20,}"
     r"|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36}|github_pat_[a-zA-Z0-9_]{20,})"
@@ -67,13 +63,12 @@ def validate_no_pii(text: str, config: SecurityConfig | None = None) -> list[str
         emails = EMAIL_PATTERN.findall(text)
         # Filter out allowed domains
         real_emails = [
-            e for e in emails
+            e
+            for e in emails
             if not any(e.lower().endswith(f"@{d.lower()}") for d in cfg.allowed_domains)
         ]
         if real_emails:
-            violations.append(
-                f"Possible email addresses detected: {', '.join(real_emails[:3])}"
-            )
+            violations.append(f"Possible email addresses detected: {', '.join(real_emails[:3])}")
 
     if cfg.check_phone and PHONE_PATTERN.search(text):
         violations.append("Possible phone number pattern detected")
@@ -112,9 +107,16 @@ def validate_synthetic_data(data: list[dict[str, Any]]) -> list[str]:
     warnings: list[str] = []
 
     known_synthetic_companies = {
-        "Acme Corp", "TechNova Inc", "GlobalTrade LLC", "DataStream Solutions",
-        "SwiftRetail", "FinSecure Partners", "MegaCorp Industries",
-        "SearchLight Analytics", "ScaleUp Technologies", "EnterpriseCo",
+        "Acme Corp",
+        "TechNova Inc",
+        "GlobalTrade LLC",
+        "DataStream Solutions",
+        "SwiftRetail",
+        "FinSecure Partners",
+        "MegaCorp Industries",
+        "SearchLight Analytics",
+        "ScaleUp Technologies",
+        "EnterpriseCo",
     }
 
     if data:
