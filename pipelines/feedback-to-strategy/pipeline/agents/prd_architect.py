@@ -323,7 +323,9 @@ Confidence: {recommended.confidence_level}
         content += f"- **Engineering:** {agent4.resource_requirements.get('engineering_headcount', 'TBD')} engineers\n"
         content += f"- **Product Management:** {agent4.resource_requirements.get('product_management', 'TBD')} PM\n"
         content += f"- **Design:** {agent4.resource_requirements.get('design', 'TBD')} designer\n"
-        content += f"- **Budget:** ${agent4.resource_requirements.get('estimated_budget_usd', 0):,}\n"
+        content += (
+            f"- **Budget:** ${agent4.resource_requirements.get('estimated_budget_usd', 0):,}\n"
+        )
         content += f"- **Timeline:** {recommended.timeline_weeks} weeks\n"
 
         return Agent5Output(
