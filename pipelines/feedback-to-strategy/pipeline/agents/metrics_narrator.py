@@ -96,9 +96,7 @@ class MetricsNarratorAgent(BaseAgent):
         )
 
         # Finding 2: Support ticket volume and churn correlation
-        strong_corrs = [
-            c for c in agent2.correlations if abs(c.correlation_strength) > 0.7
-        ]
+        strong_corrs = [c for c in agent2.correlations if abs(c.correlation_strength) > 0.7]
         findings.append(
             KeyFinding(
                 title="Support Volume Driving Churn",
