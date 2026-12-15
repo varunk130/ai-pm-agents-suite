@@ -321,7 +321,7 @@ Confidence: {recommended.confidence_level}
         for oos in out_of_scope:
             content += f"- {oos}\n"
 
-        content += f"\n## 7. Resource Requirements\n\n"
+        content += "\n## 7. Resource Requirements\n\n"
         content += f"- **Engineering:** {agent4.resource_requirements.get('engineering_headcount', 'TBD')} engineers\n"
         content += f"- **Product Management:** {agent4.resource_requirements.get('product_management', 'TBD')} PM\n"
         content += f"- **Design:** {agent4.resource_requirements.get('design', 'TBD')} designer\n"

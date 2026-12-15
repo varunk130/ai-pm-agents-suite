@@ -81,9 +81,9 @@ class ChiefOfStaffAgent(BaseAgent):
                 ],
                 timeline_weeks=12,
                 estimated_impact=(
-                    f"Expected to reduce churn by 1.0-1.5pp and recover "
-                    f"NPS by 8-12 points within two quarters. Estimated revenue "
-                    f"protection: $5-8M annually."
+                    "Expected to reduce churn by 1.0-1.5pp and recover "
+                    "NPS by 8-12 points within two quarters. Estimated revenue "
+                    "protection: $5-8M annually."
                 ),
                 confidence_level="high",
                 resource_cost="$450K-$600K (6 engineers × 12 weeks + infrastructure)",

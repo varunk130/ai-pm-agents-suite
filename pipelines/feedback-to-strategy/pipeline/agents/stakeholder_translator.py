@@ -194,9 +194,9 @@ class StakeholderTranslatorAgent(BaseAgent):
             ),
             key_points=[
                 f"12-week sprint targeting {', '.join(top_themes)}",
-                f"P0 items: connection pool fix, audit logging, RBAC, SSO hardening",
-                f"6 engineers needed — separate from on-call rotation",
-                f"Architecture review in weeks 1-2, staged rollout weeks 11-12",
+                "P0 items: connection pool fix, audit logging, RBAC, SSO hardening",
+                "6 engineers needed — separate from on-call rotation",
+                "Architecture review in weeks 1-2, staged rollout weeks 11-12",
                 f"Full PRD with {len(agent5.technical_requirements)} technical requirements available",
             ],
             call_to_action=(
