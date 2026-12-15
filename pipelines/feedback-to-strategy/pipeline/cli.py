@@ -107,7 +107,7 @@ def agent(number: int) -> None:
         a = config.get_agent(number)
     except ValueError:
         console.print(f"[red]No agent with number {number}. Use 1–6.[/red]")
-        raise SystemExit(1)
+        raise SystemExit(1) from None
 
     console.print(
         Panel(
