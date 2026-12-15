@@ -126,8 +126,8 @@ def compute_trend_analysis() -> dict[str, Any]:
     mrr_values = [m["mrr"] for m in MONTHLY_METRICS]
     user_values = [m["active_users"] for m in MONTHLY_METRICS]
 
-    def avg(values: list) -> float:
-        return round(sum(values) / len(values), 2)
+    def avg(values: list[float]) -> float:
+        return round(float(sum(values)) / len(values), 2)
 
     trends = {
         "period": f"{first['month']} — {last['month']}",
