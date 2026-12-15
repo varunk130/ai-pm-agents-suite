@@ -171,7 +171,9 @@ def data() -> None:
 @main.command()
 def version() -> None:
     """Show pipeline version information."""
-    console.print(f"[bold cyan]AI PM Agents Suite — Feedback-to-Strategy Pipeline[/bold cyan]  v{__version__}")
+    console.print(
+        f"[bold cyan]AI PM Agents Suite — Feedback-to-Strategy Pipeline[/bold cyan]  v{__version__}"
+    )
     console.print("[dim]Built by Varun Kulkarni[/dim]")
     console.print("[dim]Works with Claude Code and GitHub Copilot[/dim]")
 
