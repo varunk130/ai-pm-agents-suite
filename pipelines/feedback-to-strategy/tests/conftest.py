@@ -62,33 +62,39 @@ def agent3_output(agent1_output, agent2_output):
 def agent4_output(agent1_output, agent2_output, agent3_output):
     """Run Agent 4 with upstream context."""
     agent = ChiefOfStaffAgent()
-    return agent.run({
-        "agent_1": agent1_output,
-        "agent_2": agent2_output,
-        "agent_3": agent3_output,
-    })
+    return agent.run(
+        {
+            "agent_1": agent1_output,
+            "agent_2": agent2_output,
+            "agent_3": agent3_output,
+        }
+    )
 
 
 @pytest.fixture
 def agent5_output(agent1_output, agent2_output, agent3_output, agent4_output):
     """Run Agent 5 with upstream context."""
     agent = PRDArchitectAgent()
-    return agent.run({
-        "agent_1": agent1_output,
-        "agent_2": agent2_output,
-        "agent_3": agent3_output,
-        "agent_4": agent4_output,
-    })
+    return agent.run(
+        {
+            "agent_1": agent1_output,
+            "agent_2": agent2_output,
+            "agent_3": agent3_output,
+            "agent_4": agent4_output,
+        }
+    )
 
 
 @pytest.fixture
 def agent6_output(agent1_output, agent2_output, agent3_output, agent4_output, agent5_output):
     """Run Agent 6 with full upstream context."""
     agent = StakeholderTranslatorAgent()
-    return agent.run({
-        "agent_1": agent1_output,
-        "agent_2": agent2_output,
-        "agent_3": agent3_output,
-        "agent_4": agent4_output,
-        "agent_5": agent5_output,
-    })
+    return agent.run(
+        {
+            "agent_1": agent1_output,
+            "agent_2": agent2_output,
+            "agent_3": agent3_output,
+            "agent_4": agent4_output,
+            "agent_5": agent5_output,
+        }
+    )
