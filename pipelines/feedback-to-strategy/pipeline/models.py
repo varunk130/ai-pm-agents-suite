@@ -10,7 +10,7 @@ Built by Varun Kulkarni.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -337,7 +337,7 @@ class PipelineResult(BaseModel):
         description="Number of attempts each agent took, keyed by 'agent_N'",
     )
     timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat(),
+        default_factory=lambda: datetime.now(UTC).isoformat(),
         description="ISO timestamp of pipeline completion",
     )
     pipeline_version: str = Field(default="1.0.0")
