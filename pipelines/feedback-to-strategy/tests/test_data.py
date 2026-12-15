@@ -67,8 +67,15 @@ class TestMonthlyMetrics:
 
     def test_all_metrics_have_required_fields(self):
         required = {
-            "month", "nps", "churn_rate", "support_tickets",
-            "feature_adoption", "response_time_hours", "csat", "mrr", "active_users",
+            "month",
+            "nps",
+            "churn_rate",
+            "support_tickets",
+            "feature_adoption",
+            "response_time_hours",
+            "csat",
+            "mrr",
+            "active_users",
         }
         for m in MONTHLY_METRICS:
             assert required.issubset(m.keys()), f"Missing fields in {m['month']}"
