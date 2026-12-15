@@ -14,4 +14,4 @@ __author__ = "Varun Kulkarni"
 from pipeline.config import PipelineConfig
 from pipeline.orchestrator import PipelineOrchestrator
 
-__all__ = ["PipelineConfig", "PipelineOrchestrator", "__version__", "__author__"]
+__all__ = ["PipelineConfig", "PipelineOrchestrator", "__author__", "__version__"]

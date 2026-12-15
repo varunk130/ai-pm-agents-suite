@@ -13,12 +13,12 @@ from pipeline.agents.stakeholder_translator import StakeholderTranslatorAgent
 
 __all__ = [
     "BaseAgent",
-    "TransientAgentError",
-    "UpstreamMissingError",
-    "FeedbackPipelineAgent",
-    "DataScientistAgent",
-    "MetricsNarratorAgent",
     "ChiefOfStaffAgent",
+    "DataScientistAgent",
+    "FeedbackPipelineAgent",
+    "MetricsNarratorAgent",
     "PRDArchitectAgent",
     "StakeholderTranslatorAgent",
+    "TransientAgentError",
+    "UpstreamMissingError",
 ]
