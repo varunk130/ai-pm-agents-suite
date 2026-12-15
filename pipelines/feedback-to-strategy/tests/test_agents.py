@@ -166,11 +166,13 @@ class TestMetricsNarratorAgent:
 class TestChiefOfStaffAgent:
     def test_produces_valid_output(self, agent1_output, agent2_output, agent3_output):
         agent = ChiefOfStaffAgent()
-        output = agent.run({
-            "agent_1": agent1_output,
-            "agent_2": agent2_output,
-            "agent_3": agent3_output,
-        })
+        output = agent.run(
+            {
+                "agent_1": agent1_output,
+                "agent_2": agent2_output,
+                "agent_3": agent3_output,
+            }
+        )
         assert isinstance(output, Agent4Output)
 
     def test_has_multiple_options(self, agent4_output):
@@ -212,12 +214,14 @@ class TestPRDArchitectAgent:
         self, agent1_output, agent2_output, agent3_output, agent4_output
     ):
         agent = PRDArchitectAgent()
-        output = agent.run({
-            "agent_1": agent1_output,
-            "agent_2": agent2_output,
-            "agent_3": agent3_output,
-            "agent_4": agent4_output,
-        })
+        output = agent.run(
+            {
+                "agent_1": agent1_output,
+                "agent_2": agent2_output,
+                "agent_3": agent3_output,
+                "agent_4": agent4_output,
+            }
+        )
         assert isinstance(output, Agent5Output)
 
     def test_has_user_stories(self, agent5_output):
@@ -256,13 +260,15 @@ class TestStakeholderTranslatorAgent:
         self, agent1_output, agent2_output, agent3_output, agent4_output, agent5_output
     ):
         agent = StakeholderTranslatorAgent()
-        output = agent.run({
-            "agent_1": agent1_output,
-            "agent_2": agent2_output,
-            "agent_3": agent3_output,
-            "agent_4": agent4_output,
-            "agent_5": agent5_output,
-        })
+        output = agent.run(
+            {
+                "agent_1": agent1_output,
+                "agent_2": agent2_output,
+                "agent_3": agent3_output,
+                "agent_4": agent4_output,
+                "agent_5": agent5_output,
+            }
+        )
         assert isinstance(output, Agent6Output)
 
     def test_has_five_communications(self, agent6_output):
@@ -299,8 +305,9 @@ class TestStakeholderTranslatorAgent:
         assert ws.short == "widget sync"
         assert any(str(theme.ticket_count) in item for item in ws.engineering)
 
-    def test_metrics_come_from_trend_data(self, monkeypatch, agent1_output, agent3_output,
-                                          agent4_output, agent5_output):
+    def test_metrics_come_from_trend_data(
+        self, monkeypatch, agent1_output, agent3_output, agent4_output, agent5_output
+    ):
         import pipeline.agents.stakeholder_translator as translator
 
         trends = compute_trend_analysis()
@@ -308,13 +315,15 @@ class TestStakeholderTranslatorAgent:
         trends["churn_rate"] = {**trends["churn_rate"], "start": 1.5, "end": 3.0, "change": 100.0}
         trends["csat"] = {**trends["csat"], "start": 90, "end": 70}
         monkeypatch.setattr(translator, "compute_trend_analysis", lambda: trends)
-        output = StakeholderTranslatorAgent().run({
-            "agent_1": agent1_output,
-            "agent_2": None,
-            "agent_3": agent3_output,
-            "agent_4": agent4_output,
-            "agent_5": agent5_output,
-        })
+        output = StakeholderTranslatorAgent().run(
+            {
+                "agent_1": agent1_output,
+                "agent_2": None,
+                "agent_3": agent3_output,
+                "agent_4": agent4_output,
+                "agent_5": agent5_output,
+            }
+        )
         executive = output.communications["executive"].content
         board = output.communications["board"]
         assert "Declined from 50 to 40 (−20%)" in executive
@@ -358,7 +367,9 @@ class TestContextAccumulation:
     def test_agent3_requires_both_upstream(self, agent1_output):
         agent = MetricsNarratorAgent()
         # Missing agent_2 should fail validation and name what is missing
-        with pytest.raises(UpstreamMissingError, match="missing upstream output\\(s\\) agent_2$") as exc:
+        with pytest.raises(
+            UpstreamMissingError, match="missing upstream output\\(s\\) agent_2$"
+        ) as exc:
             agent.run({"agent_1": agent1_output})
         assert exc.value.missing == ["agent_2"]
         assert exc.value.agent_name == "Metrics Narrator"
@@ -418,7 +429,7 @@ class TestFormatOutput:
         summary = agent.format_output(output)
         prefix = f"[{agent.name}]"
         assert summary.startswith(prefix)
-        assert len(summary[len(prefix):].strip()) >= 20
+        assert len(summary[len(prefix) :].strip()) >= 20
 
     def test_stakeholder_summary_names_audiences(self, agent6_output):
         summary = StakeholderTranslatorAgent().format_output(agent6_output)
@@ -429,7 +440,7 @@ class TestFormatOutput:
         summary = agent3_output.executive_summary
         assert len(summary) > SUMMARY_MAX_CHARS  # the bundled summary is long
         text = MetricsNarratorAgent().format_output(agent3_output)
-        body = text[len("[Metrics Narrator] "):]
+        body = text[len("[Metrics Narrator] ") :]
         assert body.endswith("…")
         assert len(body) <= SUMMARY_MAX_CHARS
         assert summary.startswith(body[:-1])
