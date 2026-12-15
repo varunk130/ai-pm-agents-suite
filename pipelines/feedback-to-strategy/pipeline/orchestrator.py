@@ -151,8 +151,7 @@ class PipelineOrchestrator:
         summary = escape(agent.format_output(output))
         self.console.print(
             Panel(
-                f"[bold]{summary}[/bold]\n"
-                f"[dim]Duration: {duration_ms:.0f}ms[/dim]",
+                f"[bold]{summary}[/bold]\n[dim]Duration: {duration_ms:.0f}ms[/dim]",
                 title=f"Agent {agent.agent_number}: {agent.name}",
                 border_style=agent.color,
             )
@@ -257,7 +256,9 @@ class PipelineOrchestrator:
         if verbose:
             self._print_summary(total_ms)
 
-        status: Literal["success", "partial", "failed"] = "success" if not self._errors else ("partial" if self._results else "failed")
+        status: Literal["success", "partial", "failed"] = (
+            "success" if not self._errors else ("partial" if self._results else "failed")
+        )
 
         return PipelineResult(
             agent_outputs={k: v.model_dump() for k, v in self._results.items()},
