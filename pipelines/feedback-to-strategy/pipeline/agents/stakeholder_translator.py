@@ -64,8 +64,7 @@ WORKSTREAMS: dict[str, Workstream] = {
             "IP allowlisting for API access",
         ),
         customer=(
-            "Enhanced audit trails, role-based access control, and faster GDPR "
-            "compliance workflows"
+            "Enhanced audit trails, role-based access control, and faster GDPR compliance workflows"
         ),
         short="security compliance",
     ),
@@ -91,10 +90,7 @@ WORKSTREAMS: dict[str, Workstream] = {
             "Sync conflict detection and resolution",
             "Per-row validation errors on import",
         ),
-        customer=(
-            "More reliable imports and exports of large datasets, and dependable "
-            "data sync"
-        ),
+        customer=("More reliable imports and exports of large datasets, and dependable data sync"),
         short="data management",
     ),
 }
@@ -153,8 +149,7 @@ class StakeholderTranslatorAgent(BaseAgent):
         if isinstance(output, Agent6Output):
             audiences = ", ".join(output.communications)
             return (
-                f"[{self.name}] Drafted {len(output.communications)} communications "
-                f"({audiences})."
+                f"[{self.name}] Drafted {len(output.communications)} communications ({audiences})."
             )
         return super().format_output(output)
 
@@ -317,9 +312,7 @@ class StakeholderTranslatorAgent(BaseAgent):
             ),
         )
 
-    def _customer_communication(
-        self, agent1: Agent1Output
-    ) -> StakeholderCommunication:
+    def _customer_communication(self, agent1: Agent1Output) -> StakeholderCommunication:
         """Generate the customer-facing communication."""
         workstreams = _top_workstreams(agent1)
         plan = "".join(
@@ -384,12 +377,12 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"> \"We're investing heavily in platform reliability with a dedicated team "
                 f"of 6 engineers focused on {_join([ws.short for ws in workstreams])}. "
                 f"This $550K initiative demonstrates our commitment to enterprise-grade "
-                f"reliability.\"\n\n"
+                f'reliability."\n\n'
                 f"**For existing customers raising concerns:**\n"
                 f"> \"Thank you for your feedback — it's directly driving our roadmap. "
                 f"We're rolling out significant improvements in the next 6-8 weeks, "
                 f"including [mention their specific pain point]. Your CSM will share "
-                f"a detailed timeline.\"\n\n"
+                f'a detailed timeline."\n\n'
                 f"**For competitive displacement attempts:**\n"
                 f"> \"We're the only vendor in this space proactively investing in platform "
                 f"hardening based on customer feedback. Our data-driven approach means "
@@ -399,13 +392,13 @@ class StakeholderTranslatorAgent(BaseAgent):
                 f"- Do not promise specific feature delivery dates (use 'within the quarter')\n"
                 f"- Do not characterize existing issues as systemic failures\n\n"
                 f"### Objection Handling\n\n"
-                f"**\"We've been experiencing API issues.\"**\n"
+                f'**"We\'ve been experiencing API issues."**\n'
                 f"→ Acknowledge, share that a dedicated team is on it, offer to connect "
                 f"them with their CSM for a technical deep-dive.\n\n"
-                f"**\"Your competitor doesn't have these issues.\"**\n"
+                f'**"Your competitor doesn\'t have these issues."**\n'
                 f"→ Every platform at scale faces these challenges. Our transparent "
                 f"approach and rapid response demonstrates our maturity and commitment.\n\n"
-                f"**\"Should we wait to renew?\"**\n"
+                f'**"Should we wait to renew?"**\n'
                 f"→ The improvements are already in progress. Renewing now ensures "
                 f"you're positioned to benefit immediately as they roll out.\n\n"
                 f"### Available Resources\n"
