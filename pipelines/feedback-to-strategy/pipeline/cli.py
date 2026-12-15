@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import click
 from rich.console import Console
@@ -53,7 +54,7 @@ def main() -> None:
 )
 def run(verbose: bool, output: str | None, max_retries: int | None) -> None:
     """Execute the full 6-agent pipeline."""
-    overrides = {} if max_retries is None else {"max_retries": max_retries}
+    overrides: dict[str, Any] = {} if max_retries is None else {"max_retries": max_retries}
     config = PipelineConfig(**overrides)
     configure_logging(level=config.log_level)
     orchestrator = PipelineOrchestrator(config)
