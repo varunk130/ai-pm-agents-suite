@@ -16,7 +16,6 @@ from pipeline.agents.base import BaseAgent
 from pipeline.data.metrics_data import compute_trend_analysis
 from pipeline.models import (
     Agent1Output,
-    Agent3Output,
     Agent4Output,
     Agent5Output,
     TechnicalRequirement,
@@ -62,7 +61,6 @@ class PRDArchitectAgent(BaseAgent):
 
     def process(self, context: dict[str, Any]) -> Agent5Output:
         agent1: Agent1Output = context["agent_1"]
-        agent3: Agent3Output = context["agent_3"]
         agent4: Agent4Output = context["agent_4"]
 
         top_themes = agent1.priority_ranking[:3]
