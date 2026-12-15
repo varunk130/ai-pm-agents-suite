@@ -13,9 +13,8 @@ import re
 from typing import Any
 
 from pipeline.agents.base import BaseAgent
-from pipeline.data.feedback_data import SYNTHETIC_TICKETS, SEVERITY_WEIGHTS
+from pipeline.data.feedback_data import SEVERITY_WEIGHTS, SYNTHETIC_TICKETS
 from pipeline.models import Agent1Output, ThemeAnalysis
-
 
 # Keyword → theme mapping.  Tickets matching multiple themes are assigned
 # to the theme with the most keyword hits.

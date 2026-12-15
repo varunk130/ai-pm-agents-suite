@@ -17,10 +17,10 @@ if str(project_root) not in sys.path:
 
 from rich.console import Console
 
-from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
-from pipeline.agents.data_scientist import DataScientistAgent
-from pipeline.agents.metrics_narrator import MetricsNarratorAgent
 from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
+from pipeline.agents.data_scientist import DataScientistAgent
+from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
+from pipeline.agents.metrics_narrator import MetricsNarratorAgent
 from pipeline.agents.prd_architect import PRDArchitectAgent
 from pipeline.agents.stakeholder_translator import StakeholderTranslatorAgent
 from pipeline.models import (
@@ -31,7 +31,6 @@ from pipeline.models import (
     Agent5Output,
     Agent6Output,
 )
-
 
 AGENT_CHAIN = [
     (FeedbackPipelineAgent, Agent1Output),

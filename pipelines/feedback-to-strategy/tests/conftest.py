@@ -8,15 +8,15 @@ from __future__ import annotations
 
 import pytest
 
+from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
+from pipeline.agents.data_scientist import DataScientistAgent
+from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
+from pipeline.agents.metrics_narrator import MetricsNarratorAgent
+from pipeline.agents.prd_architect import PRDArchitectAgent
+from pipeline.agents.stakeholder_translator import StakeholderTranslatorAgent
 from pipeline.config import PipelineConfig
 from pipeline.data.feedback_data import SYNTHETIC_TICKETS
 from pipeline.data.metrics_data import MONTHLY_METRICS
-from pipeline.agents.feedback_pipeline import FeedbackPipelineAgent
-from pipeline.agents.data_scientist import DataScientistAgent
-from pipeline.agents.metrics_narrator import MetricsNarratorAgent
-from pipeline.agents.chief_of_staff import ChiefOfStaffAgent
-from pipeline.agents.prd_architect import PRDArchitectAgent
-from pipeline.agents.stakeholder_translator import StakeholderTranslatorAgent
 
 
 @pytest.fixture

@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 SYNTHETIC_TICKETS: list[dict[str, Any]] = [
     {
         "id": "TICKET-001",

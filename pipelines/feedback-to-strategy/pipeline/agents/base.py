@@ -17,7 +17,6 @@ import structlog
 
 from pipeline.config import AgentConfig
 
-
 SUMMARY_MAX_CHARS = 200
 
 

@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import random
 import time
-from datetime import datetime, timezone, UTC
+from datetime import UTC, datetime, timezone
 from typing import Any, Literal
 
 import structlog
