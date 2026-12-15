@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: mypy pipeline
       - run: pytest
       - run: python scripts/validate_outputs.py
 
