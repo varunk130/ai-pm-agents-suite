@@ -73,7 +73,7 @@ def _classify_ticket(ticket: dict[str, Any]) -> str:
     # Fallback to explicit category if no keyword matches
     best = max(scores, key=lambda k: scores[k])
     if scores[best] == 0:
-        return ticket.get("category", "Uncategorized")
+        return str(ticket.get("category", "Uncategorized"))
     return best
 
 
