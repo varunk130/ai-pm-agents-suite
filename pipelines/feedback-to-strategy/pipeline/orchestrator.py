@@ -13,7 +13,7 @@ import asyncio
 import random
 import time
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Literal
 
 import structlog
 from rich.console import Console
@@ -257,7 +257,7 @@ class PipelineOrchestrator:
         if verbose:
             self._print_summary(total_ms)
 
-        status = "success" if not self._errors else ("partial" if self._results else "failed")
+        status: Literal["success", "partial", "failed"] = "success" if not self._errors else ("partial" if self._results else "failed")
 
         return PipelineResult(
             agent_outputs={k: v.model_dump() for k, v in self._results.items()},
