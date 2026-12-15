@@ -46,6 +46,13 @@ markers = ["slow: marks tests as slow"]
 line-length = 100
 target-version = "py311"
 
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "RUF022"]
+ignore = ["E501"]  # long strings in agent copy; ruff format owns wrapping
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402"]  # scripts put the package on sys.path before importing it
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
