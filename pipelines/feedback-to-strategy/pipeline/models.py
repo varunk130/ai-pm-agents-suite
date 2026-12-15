@@ -108,9 +108,7 @@ class Correlation(BaseModel):
     theme: str
     metric: str
     correlation_strength: float = Field(..., ge=-1.0, le=1.0)
-    confidence_interval: tuple[float, float] = Field(
-        ..., description="95% CI as (lower, upper)"
-    )
+    confidence_interval: tuple[float, float] = Field(..., description="95% CI as (lower, upper)")
     insight: str = Field(..., min_length=5)
     p_value: float = Field(default=0.05, ge=0, le=1)
 
@@ -314,9 +312,7 @@ class Agent6Output(BaseModel):
 class PipelineResult(BaseModel):
     """Complete result from running the full 6-agent pipeline."""
 
-    agent_outputs: dict[str, Any] = Field(
-        ..., description="Agent outputs keyed by 'agent_N'"
-    )
+    agent_outputs: dict[str, Any] = Field(..., description="Agent outputs keyed by 'agent_N'")
     total_duration_ms: float = Field(..., ge=0)
     agent_timings_ms: dict[str, float] = Field(
         default_factory=dict,
