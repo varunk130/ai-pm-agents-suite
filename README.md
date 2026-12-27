@@ -33,6 +33,11 @@ From 50 synthetic feedback tickets and six months of synthetic product metrics, 
 | 5. PRD Architect | *As an enterprise API consumer, I need consistent sub-second response times so that my integration doesn't timeout during peak hours.* Acceptance: P95 API latency ≤ 500ms under normal load · Success metric: Monthly churn reduction from 3.8% to ≤ 2.5% |
 | 6. Stakeholder Translator | *Executive:* $550K investment with $5-8M annual revenue protection ROI · Decision needed within 2 weeks — before Q2 sprint planning locks |
 
+> **How to read these numbers.** The agents are fixed Python rules. No model is called.
+>
+> - **ARR at risk is overstated.** The $76.4M adds up the full annual revenue of the account on every ticket, including low-severity ones. The same made-up company brings in about $32M a year.
+> - **The recommendation is fixed text.** The pipeline always recommends Option A, whatever the feedback says. The investment and return figures are written by hand too.
+
 The full result also carries the options and premortem, user stories and success metrics, and
 tailored messages for engineering, the board, customers, and sales.
 
