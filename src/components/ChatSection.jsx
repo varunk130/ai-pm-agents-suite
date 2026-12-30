@@ -105,7 +105,7 @@ export function ChatSection() {
         </div>
 
         {/* Messages */}
-        <div ref={scrollerRef} className="h-[420px] overflow-y-auto px-5 py-5 sm:px-6">
+        <div ref={scrollerRef} role="log" aria-label="Chat messages" className="h-[420px] overflow-y-auto px-5 py-5 sm:px-6">
           <div className="space-y-4">
             {messages.map((m, i) => (
               <Message key={i} m={m} />
