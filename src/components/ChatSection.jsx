@@ -58,7 +58,8 @@ export function ChatSection() {
   const scrollerRef = useRef(null);
 
   useEffect(() => {
-    scrollerRef.current?.scrollTo({ top: 9999, behavior: 'smooth' });
+    const scroller = scrollerRef.current;
+    scroller?.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
   }, [messages, thinking]);
 
   const send = (text) => {
